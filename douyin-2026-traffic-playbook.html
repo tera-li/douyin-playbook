@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 抖音流量规则 · 全解读手册</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --bg-soft:#eef0f7;
+    --card:#ffffff;
+    --card-2:#f3f5fa;
+    --line:#e2e5ef;
+    --line-soft:#edeff6;
+    --ink:#14161c;
+    --ink-2:#444a58;
+    --muted:#71778a;
+    --cyan:#0aa8a2;
+    --red:#e01e46;
+    --gold:#c2860a;
+    --lime:#4f9c17;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:88px}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* atmosphere */
+  .glow{position:fixed;border-radius:50%;filter:blur(120px);opacity:.4;pointer-events:none;z-index:0}
+  .glow.a{width:520px;height:520px;background:var(--cyan);top:-160px;left:-120px;opacity:.18}
+  .glow.b{width:480px;height:480px;background:var(--red);top:32%;right:-180px;opacity:.12}
+  .glow.c{width:420px;height:420px;background:#4b6cff;bottom:-160px;left:20%;opacity:.1}
+  body::after{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 0%,transparent 75%);
+    opacity:.5;
+  }
+  .wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* progress bar */
+  .progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;
+    background:linear-gradient(90deg,var(--cyan),var(--red));box-shadow:0 0 14px var(--cyan)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(14px);
+    background:rgba(255,255,255,.82);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:1120px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:14px;height:64px}
+  .brand{font-family:"Syne",sans-serif;font-weight:800;font-size:17px;letter-spacing:.4px;white-space:nowrap;
+    background:linear-gradient(90deg,var(--cyan),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{color:var(--ink-2);text-decoration:none;font-size:13px;padding:7px 12px;border-radius:9px;white-space:nowrap;transition:.25s;font-weight:500}
+  .nav-links a:hover{color:var(--ink);background:var(--card-2)}
+
+  /* hero */
+  header.hero{padding:88px 0 56px;position:relative}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--cyan);font-weight:700;border:1px solid rgba(10,168,162,.3);padding:6px 14px;border-radius:999px;margin-bottom:26px}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  h1.title{font-family:"Syne","Noto Sans SC",sans-serif;font-weight:800;font-size:clamp(38px,7vw,78px);line-height:1.04;letter-spacing:-1.5px;margin-bottom:22px}
+  h1.title em{font-style:normal;color:transparent;-webkit-text-stroke:1.6px var(--red);text-stroke:1.6px var(--red)}
+  h1.title .cy{color:var(--cyan)}
+  .lead{font-size:clamp(15px,2vw,18.5px);color:var(--ink-2);max-width:720px;margin-bottom:34px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:6px 13px;border-radius:999px}
+  .chip b{color:var(--ink-2);font-weight:600}
+
+  /* tldr */
+  .tldr{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:44px}
+  .tldr .t{background:linear-gradient(160deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 18px;position:relative;overflow:hidden;transition:.3s}
+  .tldr .t:hover{transform:translateY(-4px);border-color:rgba(10,168,162,.38)}
+  .tldr .t::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--cyan);opacity:.7}
+  .tldr .t:nth-child(2)::before{background:var(--red)}
+  .tldr .t:nth-child(3)::before{background:var(--gold)}
+  .tldr .t:nth-child(4)::before{background:var(--lime)}
+  .tldr .t h4{font-size:15.5px;margin-bottom:7px;font-weight:700}
+  .tldr .t p{font-size:13px;color:var(--muted);line-height:1.65}
+  .tldr .t .ico{font-family:"Syne",sans-serif;font-weight:800;font-size:13px;color:var(--cyan);letter-spacing:1px;display:block;margin-bottom:10px}
+
+  /* sections */
+  section{padding:62px 0 10px;position:relative}
+  .sec-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:34px}
+  .sec-no{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(40px,8vw,68px);line-height:.85;
+    color:transparent;-webkit-text-stroke:1.4px #c3c8d8;flex-shrink:0;user-select:none}
+  .sec-title h2{font-size:clamp(23px,3.6vw,32px);font-weight:900;letter-spacing:-.4px;line-height:1.2}
+  .sec-title .en{font-family:"Syne",sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:7px;display:block}
+  .sec-title .desc{color:var(--muted);font-size:13.5px;margin-top:3px}
+
+  /* cards */
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:linear-gradient(165deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;transition:.3s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-3px);border-color:rgba(224,30,70,.32);box-shadow:0 18px 40px -22px rgba(24,28,45,.28)}
+  .card h3{font-size:16.5px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .card h3 .bar{width:4px;height:18px;border-radius:2px;background:var(--cyan);flex-shrink:0}
+  .card.red h3 .bar{background:var(--red)}
+  .card.gold h3 .bar{background:var(--gold)}
+  .card.lime h3 .bar{background:var(--lime)}
+  .card p{font-size:14px;color:var(--ink-2);margin-bottom:9px}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .card li{font-size:13.6px;color:var(--ink-2);padding-left:20px;position:relative;line-height:1.68}
+  .card li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--cyan);opacity:.75}
+  .card.red li::before{background:var(--red)}
+  .card.gold li::before{background:var(--gold)}
+  .card.lime li::before{background:var(--lime)}
+  .card li b{color:var(--ink);font-weight:700}
+  .hl{color:var(--cyan);font-weight:700}
+  .hl-r{color:var(--red);font-weight:700}
+  .hl-g{color:var(--gold);font-weight:700}
+
+  /* weight ranking */
+  .rank{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .rank .r{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:14px 18px;position:relative;overflow:hidden}
+  .rank .r .idx{font-family:"Syne",sans-serif;font-weight:800;font-size:20px;color:var(--muted);width:26px}
+  .rank .r .name{font-weight:700;font-size:15px}
+  .rank .r .fill{position:absolute;left:0;top:0;bottom:0;z-index:0;opacity:.12}
+  .rank .r .lbl{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:100%}
+  .rank .r .tag{margin-left:auto;font-size:12px;color:var(--muted);position:relative;z-index:1}
+  .rank .r:nth-child(1) .fill{background:var(--red);width:100%}
+  .rank .r:nth-child(1) .idx{color:var(--red)}
+  .rank .r:nth-child(2) .fill{background:var(--red);width:88%}
+  .rank .r:nth-child(3) .fill{background:var(--gold);width:76%}
+  .rank .r:nth-child(4) .fill{background:var(--gold);width:64%}
+  .rank .r:nth-child(5) .fill{background:var(--cyan);width:52%}
+  .rank .r:nth-child(6) .fill{background:var(--cyan);width:40%}
+  .rank .r:nth-child(7) .fill{background:var(--muted);width:28%}
+
+  /* ladder */
+  .ladder{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .ladder .step{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:15px 20px;transition:.28s}
+  .ladder .step:hover{transform:translateX(6px);border-color:rgba(10,168,162,.38)}
+  .ladder .step .n{font-family:"Syne",sans-serif;font-weight:800;font-size:13px;color:#fff;background:var(--cyan);
+    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
+  .ladder .step:nth-child(1) .n{background:var(--cyan)}
+  .ladder .step:nth-child(2) .n{background:#2f9c9e}
+  .ladder .step:nth-child(3) .n{background:var(--gold)}
+  .ladder .step:nth-child(4) .n{background:#d9722f}
+  .ladder .step:nth-child(5) .n{background:var(--red)}
+  .ladder .step .txt b{font-size:14.5px}
+  .ladder .step .txt span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+
+  /* stat strip */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:8px 0 22px}
+  .stat{background:linear-gradient(165deg,rgba(224,30,70,.09),#ffffff);border:1px solid var(--line);border-radius:var(--radius);padding:22px 18px;text-align:center;break-inside:avoid}
+  .stat .num{font-family:"Syne",sans-serif;font-weight:800;font-size:clamp(30px,5vw,42px);line-height:1;
+    color:var(--red);background:linear-gradient(120deg,var(--cyan),var(--red));-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .stat .cap{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.55}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:var(--radius);overflow:hidden}
+  .tbl-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th{background:var(--card-2);color:var(--ink);text-align:left;padding:13px 16px;font-weight:700;font-size:13px;white-space:nowrap}
+  td{padding:12px 16px;border-top:1px solid var(--line-soft);color:var(--ink-2)}
+  tr:hover td{background:rgba(10,168,162,.05)}
+  .danger{color:var(--red);font-weight:700}
+  .warn{color:var(--gold);font-weight:700}
+  .ok{color:var(--lime);font-weight:700}
+
+  /* timeline / phases */
+  .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:8px}
+  .phase{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative}
+  .phase .day{font-family:"Syne",sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;color:var(--cyan);margin-bottom:9px}
+  .phase h4{font-size:15px;margin-bottom:7px}
+  .phase p{font-size:13px;color:var(--muted)}
+
+  /* quote */
+  .quote{border-left:3px solid var(--red);background:linear-gradient(90deg,rgba(224,30,70,.07),transparent);
+    padding:18px 22px;border-radius:0 14px 14px 0;margin:18px 0;font-size:15px;color:var(--ink)}
+  .quote b{color:var(--red)}
+  .note{background:rgba(194,134,10,.09);border:1px solid rgba(194,134,10,.26);border-radius:14px;padding:15px 18px;
+    font-size:13px;color:var(--ink-2);margin-top:16px}
+  .note b{color:var(--gold)}
+
+  .subhead{font-size:14px;font-weight:700;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;
+    font-family:"Syne",sans-serif;margin:26px 0 14px}
+
+  /* sources */
+  footer{padding:64px 0 90px;border-top:1px solid var(--line);margin-top:60px}
+  footer h2{font-size:20px;margin-bottom:8px}
+  footer .fnote{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:9px}
+  .srcs a{color:var(--ink-2);text-decoration:none;font-size:12.6px;padding:11px 14px;border:1px solid var(--line);
+    border-radius:11px;background:var(--card);transition:.25s;display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+  .srcs a:hover{border-color:var(--cyan);color:var(--ink);transform:translateX(4px)}
+  .srcs a::before{content:"↗";color:var(--cyan);flex-shrink:0;font-weight:700}
+  .disc{font-size:12px;color:var(--muted);margin-top:26px;line-height:1.7;padding-top:20px;border-top:1px solid var(--line-soft)}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+  .rv.in{opacity:1;transform:none}
+
+  @media(max-width:640px){
+    .sec-head{flex-direction:column;gap:6px}
+    .nav-links{display:none}
+    .wrap{padding:0 18px}
+    header.hero{padding:60px 0 40px}
+  }
+
+  /* PDF / 打印适配 */
+  @media print{
+    /* 固定装饰层在 PDF 中会产生色块/重复绘制，直接隐藏 */
+    .glow,.progress,body::before,body::after{display:none}
+    /* 渐显动画未触发时会整段空白，打印时强制可见 */
+    .rv{opacity:1 !important;transform:none !important}
+    /* stat 数字改为实色，避免渐变文字在 PDF 中丢失 */
+    .stats{grid-template-columns:repeat(2,1fr);break-inside:avoid;page-break-inside:avoid}
+    .stat{background:#fff;border:1px solid #d9dce6;break-inside:avoid;page-break-inside:avoid}
+    .stat .num{color:var(--red);background:none;-webkit-text-fill-color:var(--red)}
+  }
+</style>
+<!-- 微信/无 JS 环境降级：避免渐显动画导致白屏 -->
+<noscript><style>.rv{opacity:1 !important;transform:none !important}.progress{display:none}</style></noscript>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
+
+<nav>
+  <div class="nav-inner">
+    <span class="brand">DOUYIN·2026</span>
+    <div class="nav-links">
+      <a href="#overview">速览</a>
+      <a href="#mechanism">算法机制</a>
+      <a href="#weight">权重·流量池</a>
+      <a href="#create">内容实操</a>
+      <a href="#amplify">投流·直播</a>
+      <a href="#compliance">合规风控</a>
+      <a href="#business">赛道·商业</a>
+      <a href="#official">官方信号</a>
+      <a href="#review">数据复盘</a>
+      <a href="#sources">来源</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker"><span class="dot"></span>2026 最新 · 算法与运营全解读</span>
+    <h1 class="title">2026 <span class="cy">抖音</span>流量规则<br>如何让大量<em>正常用户</em>刷到你</h1>
+    <p class="lead">从「完播率至上」到「行为深度评估」——本文把 2026 年抖音的算法机制、权重排序、流量池晋级、内容实操、投流直播、合规红线、赛道商业与官方信号，归类整理成一份可执行手册。</p>
+    <div class="meta-row">
+      <span class="chip">整理时间 <b>2026-12-16</b></span>
+      <span class="chip">覆盖 <b>8 大板块</b></span>
+      <span class="chip">来源 <b>官方大会 + 行业实测</b></span>
+    </div>
+
+    <div class="tldr" id="overview">
+      <div class="t rv"><span class="ico">TL;DR 01</span><h4>完播率不再是第一</h4><p>从「有没有看完」转为「真实观看时长占比 + 行为深度」，完播只是入场券。</p></div>
+      <div class="t rv"><span class="ico">TL;DR 02</span><h4>新权重：收藏率登顶</h4><p>收藏率 ＞ 复访率 ＞ 铁粉互动 ＞ 5 秒完播 ＞ 整体完播 ＞ 点赞 ＞ 转发。</p></div>
+      <div class="t rv"><span class="ico">TL;DR 03</span><h4>7 天慢推流</h4><p>不再是「2 小时定生死」，首日几百播放，靠后续收藏/复访仍能逆袭破百万。</p></div>
+      <div class="t rv"><span class="ico">TL;DR 04</span><h4>搜索成最大增量口</h4><p>标题/话题/画面文字/口播全进关键词库，「看后搜」流量加权远高于纯推荐。</p></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 一、算法机制层 -->
+  <section id="mechanism">
+    <div class="sec-head rv">
+      <div class="sec-no">01</div>
+      <div class="sec-title">
+        <span class="en">Mechanism</span>
+        <h2>算法机制层</h2>
+        <p class="desc">推荐系统到底在看什么、如何决定一条内容该不该推</p>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card rv">
+        <h3><span class="bar"></span>核心公式</h3>
+        <p>抖音推荐逻辑可简化为「推荐优先级公式」：</p>
+        <div class="quote"><b>综合预测用户行为概率 × 行为价值权重 = 视频推荐优先级</b></div>
+        <ul>
+          <li>算法为每条内容生成「推荐优先级分数」，决定曝光层级</li>
+          <li>你需要的不是讨好标签，而是<b>设计能触发高价值行为的结构</b></li>
+        </ul>
+      </div>
+      <div class="card red rv">
+        <h3><span class="bar"></span>评估维度：行为 80% + 价值 20%</h3>
+        <ul>
+          <li><b>用户行为数据（约 80%）</b>：点击、完播、点赞、收藏、分享、关注、复访、评论、站外转发</li>
+          <li><b>视频价值权重（约 20%）</b>：原创性、稀缺性、合规性、对平台生态的贡献</li>
+        </ul>
+      </div>
+      <div class="card gold rv">
+        <h3><span class="bar"></span>两阶段推荐模型</h3>
+        <ul>
+          <li><b>阶段一·预选赛</b>：推给初始池（粉丝 + 兴趣标签匹配用户），核心是「消重」+「定位」，考核初始互动矩阵（点击率、互动率、完播率）</li>
+          <li><b>阶段二·扩量破圈</b>：完播率权重下降，核心转为<b>互动浓度</b>——评论区是否有热议、观点交锋、高赞神评论</li>
+        </ul>
+      </div>
+      <div class="card lime rv">
+        <h3><span class="bar"></span>底层逻辑迁移</h3>
+        <ul>
+          <li>从早期「标签匹配」→ <b>「意图预测」</b></li>
+          <li>从「猜你喜欢」→ <b>理解账号定位与用户真实需求</b></li>
+          <li>不再盲目泛曝光，优先精准触达目标受众与「内行用户」</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二、权重与流量池 -->
+  <section id="weight">
+    <div class="sec-head rv">
+      <div class="sec-no">02</div>
+      <div class="sec-title">
+        <span class="en">Weights &amp; Pools</span>
+        <h2>权重与流量池</h2>
+        <p class="desc">2026 权重排序重构 + 流量池递进机制 + 慢推流三阶段</p>
+      </div>
+    </div>
+
+    <div class="subhead rv">2026 权重优先级（从高到低）</div>
+    <div class="rank rv">
+      <div class="r"><span class="fill"></span><div class="lbl"><span class="idx">01</span><span class="name">收藏率</span><span class="tag">最高权重 · 真认可信号</span></div></div>
+      <div class="r"><span class="fill"></span><div class="lbl"><span class="idx">02</span><span class="name">复访率</span><span class="tag">回看 / 反复进主页</span></div></div>
+      <div class="r"><span class="fill"></span><div class="lbl"><span class="idx">03</span><span class="name">铁粉互动</span><span class="tag">忠实粉丝的点赞评论收藏</span></div></div>
+      <div class="r"><span class="fill"></span><div class="lbl"><span class="idx">04</span><span class="name">5 秒完播</span><span class="tag">前 3 秒是入场券</span></div></div>
+      <div class="r"><span class="fill"></span><div class="lbl"><span class="idx">05</span><span class="name">整体完播</span><span class="tag">平均播放占比 ≥ 40%</span></div></div>
+      <div class="r"><span class="fill"></span><div class="lbl"><span class="idx">06</span><span class="name">点赞</span><span class="tag">权重已下降</span></div></div>
+      <div class="r"><span class="fill"></span><div class="lbl"><span class="idx">07</span><span class="name">转发</span><span class="tag">末位</span></div></div>
+    </div>
+    <div class="note rv"><b>关键变化：</b>行业信息称完播率权重从约 60% 降至 35%，收藏率从 15% 升至 40%+。收藏率 5% 的内容，流量扶持约是 1% 的 8 倍；超 10% 有机会进精品池。纯 AI 生成视频会被降权。</div>
+
+    <div class="subhead rv" style="margin-top:40px">流量池递进（漏斗）</div>
+    <div class="ladder rv">
+      <div class="step"><span class="n">1</span><div class="txt"><b>初始 / 冷启动池</b><span>200–500 播放 · 所有新视频的第一关</span></div></div>
+      <div class="step"><span class="n">2</span><div class="txt"><b>次级流量池</b><span>3000–5000 播放 · 通过首轮测试</span></div></div>
+      <div class="step"><span class="n">3</span><div class="txt"><b>更大推荐池</b><span>1 万–10 万 · 非粉丝 + 泛兴趣用户</span></div></div>
+      <div class="step"><span class="n">4</span><div class="txt"><b>爆款池</b><span>10 万+ · 进入大范围分发</span></div></div>
+      <div class="step"><span class="n">5</span><div class="txt"><b>精品池 / 长效加热</b><span>高收藏优质内容额外扶持</span></div></div>
+    </div>
+
+    <div class="subhead rv" style="margin-top:40px">慢推流三阶段（7 天长效赛马）</div>
+    <div class="phases">
+      <div class="phase rv"><div class="day">DAY 1–2 · 冷启动</div><h4>定质量</h4><p>系统据初始用户的收藏、复访、铁粉互动判断内容质量，分配基础流量池。</p></div>
+      <div class="phase rv"><div class="day">DAY 3–5 · 持续推流</div><h4>稳则叠加</h4><p>数据稳定不断层，系统持续叠加流量，不必靠频繁新发视频「续命」。</p></div>
+      <div class="phase rv"><div class="day">DAY 6–7 · 长尾加热</div><h4>优质逆袭</h4><p>优质干货持续获自然推荐，甚至半月后仍在涨播放、涨粉。</p></div>
+    </div>
+    <div class="quote rv">真实案例：某创作者发一条实用教程，<b>首日播放仅 900 多</b>，本以为凉了，结果第 4 天开始流量暴涨，<b>7 天破 100 万</b>。</div>
+    <div class="note rv"><b>及格参考：</b>完播率 ≥ 40% 才能进下一级流量池；前 3 秒跳出率超过 40%，视频可能被直接打入低流量池。7 天考核期内数据波动属正常，别因首日差就删。</div>
+  </section>
+
+  <!-- 三、内容实操层 -->
+  <section id="create">
+    <div class="sec-head rv">
+      <div class="sec-no">03</div>
+      <div class="sec-title">
+        <span class="en">Content &amp; Ops</span>
+        <h2>内容实操层</h2>
+        <p class="desc">让大量正常用户刷到你 —— 6 条打法 + 结构公式 + 发布节奏 + 评论区</p>
+      </div>
+    </div>
+
+    <div class="grid g3">
+      <div class="card rv"><h3><span class="bar"></span>① 前 3 秒是入场券</h3><p>用「情绪 / 价值 / 好奇」钩子（反常识结论、痛点提问、直接给结果）。目标 3 秒留存 + 平均播放占比 40%+，但别只堆开头。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>② 做成「值得收藏」</h3><p>干货清单、步骤教程、避坑指南、攻略汇总——用户会存档回看。知识/教程类天然「收藏 + 复访」双高。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>③ 引导高权重互动</h3><p>「需要清单的评论区扣 1」「先收藏免得找不到」。评论区的观点交锋、高赞神评论比点赞值钱得多。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>④ 做搜索关键词布局</h3><p>标题、话题标签、画面文字、口播文案全进关键词库。用户「看后搜」进入并互动的视频，加权远高于纯推荐。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>⑤ 保持垂直</h3><p>前 5–10 条是关键，别乱跨领域。系统才能打准标签。连续 3 条稳定 1000+ 播放 = 冷启动成功。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>⑥ 同城 + 精准投放破冷启</h3><p>同城推荐权重很高，是小号破冷启动最有效路径之一。必要时小额 DOU+ 定向精准人群，把真实互动数据喂给算法。</p></div>
+    </div>
+
+    <div class="subhead rv" style="margin-top:38px">可复用的内容结构公式</div>
+    <div class="quote rv"><b>3 秒钩子（情绪/价值/好奇） + 中间锚点（信息密度/节奏转折） + 结尾引导（收藏/评论/关注）</b></div>
+    <div class="card rv"><p>自检金句：<span class="hl">「把你的视频掐掉开头三秒，剩下的内容还值得看吗？」</span>——值得，说明内容长在用户需求上；不值得，说明它只长在钩子上。</p>
+      <ul><li>短视频：强节奏</li><li>中长视频：三段式结构</li></ul>
+    </div>
+
+    <div class="subhead rv" style="margin-top:38px">发布时间与频率（实测）</div>
+    <div class="grid g2">
+      <div class="card rv">
+        <h3><span class="bar"></span>最佳时段不是固定的</h3>
+        <p>网上「早 7-9 / 午 12-13 / 晚 21-22」是拿全平台平均作息算的，官方从未公布最佳时间。</p>
+        <div class="tbl-wrap" style="margin-top:12px">
+          <table>
+            <tr><th>时段</th><th>平均播放</th><th>互动率</th></tr>
+            <tr><td>晚 8–9 点</td><td class="ok">最大（≈4100）</td><td>一般</td></tr>
+            <tr><td>晚 10–11 点</td><td>次之</td><td class="ok">最高 5.8%</td></tr>
+          </table>
+        </div>
+        <ul style="margin-top:14px">
+          <li>追<b>曝光</b>选晚 8 点；追<b>粘性/收藏</b>选晚 10 点</li>
+          <li>新号<b>避开晚 8 点</b>（跟大号抢流量），选中午 12 点或晚 10 点</li>
+          <li>提前 30–60 分钟发，给初始分发留时间</li>
+        </ul>
+      </div>
+      <div class="card red rv">
+        <h3><span class="bar"></span>更新频率</h3>
+        <ul>
+          <li><b>每天 1 条</b>：播放稳定但增长慢，每条 300–500 兜底</li>
+          <li><b>隔天 1 条（每周 3–4 条）</b>：效果更好——每条有两天吃推荐流量，不被上一条抢预算，总播放更高、涨粉更快</li>
+        </ul>
+        <div class="quote" style="margin-bottom:0">金句：<b>「每天发的目的是满足你自己，不是满足算法。」</b></div>
+        <div class="note"><b>2026 上半微调：</b>互动率里评论与收藏权重提高、点赞权重降低；视频第一秒留存成为重要负向信号。</div>
+      </div>
+    </div>
+
+    <div class="subhead rv" style="margin-top:38px">发布后「黄金两小时」与主页</div>
+    <div class="grid g2">
+      <div class="card gold rv">
+        <h3><span class="bar"></span>评论区是第二战场</h3>
+        <ul>
+          <li>发布后 <b>1 小时你必须在线</b>，接住第一批评论——早期互动直接喂给推荐模型</li>
+          <li><b>评论点赞比</b>已是直接进算法的指标</li>
+          <li>主动置顶补充信息、回复引导讨论</li>
+        </ul>
+      </div>
+      <div class="card gold rv">
+        <h3><span class="bar"></span>主页转化（别浪费流量）</h3>
+        <ul>
+          <li>简介清晰标注<b>内容领域 + 核心价值</b></li>
+          <li><b>置顶 3 条</b>高互动、高收藏的优质内容</li>
+          <li>延长主页停留 → 主页访问率提升，算法判「账号有长期价值」</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四、投流·直播 -->
+  <section id="amplify">
+    <div class="sec-head rv">
+      <div class="sec-no">04</div>
+      <div class="sec-title">
+        <span class="en">Amplify</span>
+        <h2>流量放大层 · 投流与直播</h2>
+        <p class="desc">付费是「买数据」不是「买流量」——三套流量如何协同</p>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card rv">
+        <h3><span class="bar"></span>短视频侧：三套流量协同</h3>
+        <ul>
+          <li><b>自然流</b>是基本盘，<b>付费流</b>是加速器，<b>短视频引流</b>做承接</li>
+          <li>千川带来的用户若停留长、转化高 → 系统判「优质」→ <span class="hl">加自然推荐</span>；反之秒退 → 拉低权重</li>
+          <li>正确姿势：用付费流<b>矫正自然流方向</b>（自然流偏价格敏感时，投高消费层人群抬高 GPM）</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <h3><span class="bar"></span>投放实操要点</h3>
+        <ul>
+          <li>冷启动先<b>通投</b>让系统学习，积累约 100 单成交后转「行为兴趣 + 达人相似」</li>
+          <li>新手日预算 300–500 起，出价高于目标成本 10–20% 加速学习</li>
+          <li>素材每 3–5 天更新一次，避免衰退</li>
+          <li><span class="hl-r">2026 变化：</span>手动压成本空间变小，<b>直播间承接力（留人/转化/退款率）直接决定投放效果</b></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="subhead rv" style="margin-top:34px">直播电商（2026 精细化）</div>
+    <div class="grid g2">
+      <div class="card red rv">
+        <h3><span class="bar"></span>实时赛马，盯四件事</h3>
+        <ul>
+          <li><b>曝光进入率</b>（封面/画面能不能把人拉进来）</li>
+          <li><b>人均停留</b>（进来的人留不留得住）</li>
+          <li><b>千次观看成交金额 GPM</b>（留下来的人买不买）</li>
+          <li><b>看播人群 = 购买人群？</b></li>
+        </ul>
+      </div>
+      <div class="card red rv">
+        <h3><span class="bar"></span>2026 关键规则</h3>
+        <ul>
+          <li>千川 <b>2025 年底标准推广下线，新建计划只能走「全域推广」</b></li>
+          <li>考核口径改为<b>「扣掉退款后的净成交 ROI」</b></li>
+          <li>新号纯自然流起号已很难，建议<b>开播即配合全域推广</b>（当期不回本，是让系统学「你的买家长什么样」）</li>
+          <li>直播预告短视频：开播前 3–7 天发，挂<b>直播预约组件</b>，开播强提醒</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 五、合规风控 -->
+  <section id="compliance">
+    <div class="sec-head rv">
+      <div class="sec-no">05</div>
+      <div class="sec-title">
+        <span class="en">Compliance</span>
+        <h2>合规风控层</h2>
+        <p class="desc">2026 Q2 起（4 月 1 日生效）的违规红线与信誉分体系</p>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card red rv">
+        <h3><span class="bar"></span>三类必避红线</h3>
+        <ul>
+          <li><b>绝对化用语</b>：最、第一、顶级、国家级、全网独家；医疗承诺（根治/百分百有效）；金融承诺（稳赚/保本）——口播、字幕、封面、评论区都算</li>
+          <li><b>引流违规</b>：留微信/手机号、诱导站外交易。<span class="hl-r">2026 查得更严，连「加我 V」谐音、箭头指主页都会被识别</span>，是封号重灾区</li>
+          <li><b>搬运 &amp; 低俗擦边</b>：二次剪辑当原创，轻则限流重则封号</li>
+        </ul>
+      </div>
+      <div class="card red rv">
+        <h3><span class="bar"></span>2026 Q2 新增/升级</h3>
+        <ul>
+          <li><b>AI 生成内容强制标注</b>：不添加 <span class="hl">#AI生成</span> 标签，可被投诉并扣信誉分</li>
+          <li><b>搬运识别升级</b>：哈希 + 语义相似度双重检测，<b>相似度 &gt; 70% 判搬运</b>，首次删、累计 3 次封号</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="subhead rv" style="margin-top:34px">信誉分体系（满分 1100，直接影响流量分配）</div>
+    <div class="tbl-wrap rv">
+      <table>
+        <tr><th>分值</th><th>状态</th><th>后果</th></tr>
+        <tr><td class="ok">100 分</td><td>正常</td><td>新号默认，无违规</td></tr>
+        <tr><td class="warn">80–99</td><td>轻微违规区间</td><td>内容推荐量下降约 10–20%</td></tr>
+        <tr><td class="warn">60–79</td><td>多次违规区间</td><td>推荐量下降 50%，热门话题参与受限</td></tr>
+        <tr><td class="danger">40–59</td><td>严重区间</td><td>内容仅推荐给已关注粉丝，禁止参与挑战赛</td></tr>
+        <tr><td class="danger">&lt; 40</td><td>濒临封号</td><td>所有内容进限流池，无法商业化</td></tr>
+      </table>
+    </div>
+
+    <div class="subhead rv" style="margin-top:34px">被限流 / 降权怎么恢复</div>
+    <div class="grid g2">
+      <div class="card lime rv">
+        <h3><span class="bar"></span>轻度违规</h3>
+        <p>广告、内容不合规、首次搬运等，一般几天自动恢复，但<b>必须先停止违规行为并调整内容</b>。</p>
+      </div>
+      <div class="card lime rv">
+        <h3><span class="bar"></span>恢复技巧</h3>
+        <ul>
+          <li>检查历史作品，<b>无法投 DOU+ 速推</b>的（不在可投放列表）说明违规 → 删除</li>
+          <li><b>转发他人优质热门作品</b>（转发不受限流影响），带来新互动快速回暖权重</li>
+          <li>确认未违规的向平台申诉，一次不过可多申诉几次</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 六、赛道·商业 -->
+  <section id="business">
+    <div class="sec-head rv">
+      <div class="sec-no">06</div>
+      <div class="sec-title">
+        <span class="en">Tracks &amp; Business</span>
+        <h2>赛道与商业层</h2>
+        <p class="desc">2026 哪些赛道值得做、流量往哪倾斜</p>
+      </div>
+    </div>
+
+    <div class="stats rv">
+      <div class="stat"><div class="num" data-count="11.4" data-suffix="%">11.4%</div><div class="cap">美食（常青但卷）</div></div>
+      <div class="stat"><div class="num" data-count="9.8" data-suffix="%">9.8%</div><div class="cap">美妆（变现强）</div></div>
+      <div class="stat"><div class="num" data-count="9.1" data-suffix="%">9.1%</div><div class="cap">知识类（增速最快）</div></div>
+      <div class="stat"><div class="num" data-count="6" data-prefix="" data-suffix="倍">6倍</div><div class="cap">本地同城转化效率<br>≈ 普通电商 2.8 倍</div></div>
+    </div>
+
+    <div class="grid g3">
+      <div class="card rv"><h3><span class="bar"></span>全域内容电商</h3><p>短视频种草 + 直播转化 + 橱窗自然出单。平台扩大免佣，中小商家/达人自然流成交权重提升，高复购刚需类目倾斜大。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>本地同城变现</h3><p>县域/社区达人红利，探店、家政、房产、餐饮团购转化效率约 2.8 倍，适合实体店老板轻资产起号。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>知识付费 + 私域</h3><p>短视频引流 → 直播课程 → 私域社群。职场、育儿、自媒体、理财类课程转化持续走高。</p></div>
+    </div>
+
+    <div class="card rv" style="margin-top:16px">
+      <h3><span class="bar"></span>平台「电商好看计划」扶持细分</h3>
+      <ul>
+        <li><b>内容/好物</b>：非遗手作、DIY 手工、户外装备、新中式家居、平价刚需日用、小众香薰文创、母婴好物</li>
+        <li><b>知识/技能</b>：职场技能、家居收纳、护肤成分、财税社保、法律维权、副业干货、数码测评、养生食疗</li>
+        <li><b>内容模式</b>：不硬广、重实测、真实使用感受，更容易出单</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 七、官方信号 -->
+  <section id="official">
+    <div class="sec-head rv">
+      <div class="sec-no">07</div>
+      <div class="sec-title">
+        <span class="en">Official Signal</span>
+        <h2>官方信号 · 2026 创作者大会</h2>
+        <p class="desc">2026/9/19 嘉兴「热爱所向，万千回响」</p>
+      </div>
+    </div>
+
+    <div class="stats rv">
+      <div class="stat"><div class="num" data-count="27" data-suffix="倍">27倍</div><div class="cap">优质内容用户主动推荐次数</div></div>
+      <div class="stat"><div class="num" data-count="22" data-suffix="倍">22倍</div><div class="cap">收藏后二次回访观看频次</div></div>
+      <div class="stat"><div class="num" data-count="16" data-suffix="倍">16倍</div><div class="cap">优质作者人均追更用户数</div></div>
+      <div class="stat"><div class="num" data-count="93" data-prefix="+" data-suffix="%">+93%</div><div class="cap">用户开通「追更提醒」同比</div></div>
+      <div class="stat"><div class="num" data-count="45" data-prefix="+" data-suffix="%">+45%</div><div class="cap">优质内容发布 7 天后<br>比大盘多拿的流量</div></div>
+    </div>
+
+    <div class="grid g3">
+      <div class="card rv"><h3><span class="bar"></span>信号一 · 长期信任价值</h3><p>从「短期爆款」转向「长期信任价值」。单条爆款不再是核心指标，<b>「账号信任值」成为新的核心评估维度</b>——看赛道稳定性、长期一致性、老粉回访留存、持续创作能力。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>信号二 · 分发加入「人」的维度</h3><p>不再盲目推给海量无关人群，而是精准触达目标受众与内行用户。<b>「圈人群，不追流量」</b>——以前奖励「最大公约数」，现在奖励<b>「最小但最铁的那群人」</b>，小众/专业赛道获更精准匹配。</p></div>
+      <div class="card rv"><h3><span class="bar"></span>信号三 · 明确鼓励的方向</h3><p>原创、独家观点、深度拆解、实景实拍、稀缺信息。流量逻辑正式从「猜你喜欢」升级为<b>理解账号定位与用户真实需求</b>。</p></div>
+    </div>
+    <div class="quote rv">抖音副总裁陈都烨：<b>「大量作品发布半年、一年甚至两年之后，还在持续获得用户互动。」</b></div>
+  </section>
+
+  <!-- 八、数据复盘 -->
+  <section id="review">
+    <div class="sec-head rv">
+      <div class="sec-no">08</div>
+      <div class="sec-title">
+        <span class="en">Review</span>
+        <h2>数据复盘与诊断</h2>
+        <p class="desc">发布 24 小时后按播放量分档排查，找到问题再迭代</p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap rv">
+      <table>
+        <tr><th>播放量</th><th>诊断</th><th>动作</th></tr>
+        <tr><td class="danger">&lt; 200</td><td>账号检测/违规，或选题与赛道不匹配、钩子无效</td><td>自查账号与违规；直接换下一个选题，别反复改同一条</td></tr>
+        <tr><td class="warn">200–500</td><td>卡在初始流量池，大概率前 3 秒流失严重 + 结尾无互动引导</td><td><b>保留</b>视频，复盘钩子/封面标题，下条优化同款结构，<b>不要删</b></td></tr>
+        <tr><td class="ok">500–2000</td><td>数据正常但不够爆发</td><td>追热点或优化选题</td></tr>
+        <tr><td class="ok">2000–1 万</td><td>账号被认可</td><td>规模化复制同类内容</td></tr>
+        <tr><td class="ok">1 万–10 万</td><td>进入更大推荐池</td><td>持续输出，等爆款</td></tr>
+        <tr><td class="ok">10 万+</td><td>爆款出现</td><td>立刻复盘为什么爆，快速复制核心变量</td></tr>
+      </table>
+    </div>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card rv"><h3><span class="bar"></span>复盘方法</h3>
+        <ul>
+          <li>连续发 10 条后，把<b>表现最好那条反复复盘</b>，找爆的核心变量（选题？开头？封面？发布时间？）</li>
+          <li>看<b>中位数而非最高值</b>——单条爆款会把任何时段的平均值拉飞，用它下结论必错</li>
+        </ul>
+      </div>
+      <div class="card rv"><h3><span class="bar"></span>冷启动成功判断</h3>
+        <ul>
+          <li><b>连续 3 条</b>稳定 1000+ 播放（不是偶尔一条），说明内容模板与选题被初步认可，推流进入正循环</li>
+          <li>系统更相信内容本身的即时反馈，而非账号历史——「先养号再发」的旧套路基本失效</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quote rv" style="margin-top:22px">
+      <b>一句话串起全部：</b>权重（收藏 &gt; 复访 &gt; 铁粉 &gt; 完播）＋ 慢推流 7 天 ＋ 搜索布局 ＋ 能收藏的内容结构 ＋ 投流/直播配合 ＋ 深耕垂直建「账号信任值」＝ 2026 让大量正常用户刷到你的完整打法。
+    </div>
+  </section>
+
+  <!-- 来源 -->
+  <footer id="sources">
+    <h2>参考来源</h2>
+    <p class="fnote">以下为公开网络信源，含 2026 抖音创作者大会官方口径与行业实测整理，供交叉参考。</p>
+    <div class="srcs">
+      <a href="https://www.sohu.com/a/1085471950_122977671" target="_blank" rel="noopener">2026 抖音创作者大会释放多项规则调整信号</a>
+      <a href="https://zhuanlan.zhihu.com/p/2084920468214133988" target="_blank" rel="noopener">2026 抖音创作者大会，我听出了三个信号（知乎）</a>
+      <a href="https://m.sohu.com/a/1078201617_122066679" target="_blank" rel="noopener">抖音创作者大会 2026：优质内容让用户「上头」</a>
+      <a href="https://www.toutiao.com/article/7715050618200670747/" target="_blank" rel="noopener">2026 抖音全新算法逻辑：收藏率 ＞ 复访率 ＞ 铁粉互动</a>
+      <a href="https://zhuanlan.zhihu.com/p/1897652316787696854" target="_blank" rel="noopener">2025 年，抖音算法首次公开！深度解读</a>
+      <a href="https://blog.csdn.net/2601_95649986/article/details/160103685" target="_blank" rel="noopener">2026 抖音算法解析：完播率退出核心，深度互动 + 搜索</a>
+      <a href="https://blog.csdn.net/weixin_31499265/article/details/166436503" target="_blank" rel="noopener">2026 抖音算法七神机制拆解：冷启动与流量池晋级</a>
+      <a href="https://www.cymima.com/dsp/273.html" target="_blank" rel="noopener">2026 年抖音算法机制深度拆解：流量池推荐、同城权重</a>
+      <a href="https://www.bilibili.com/opus/1165140042381787140" target="_blank" rel="noopener">抖音完播率高就一定能爆？2026 算法真相 + 避坑</a>
+      <a href="https://www.sohu.com/a/1010867796_122656707" target="_blank" rel="noopener">2026 抖音算法新规：慢推流机制 + 收藏权重</a>
+      <a href="https://www.wangchenyu.com/Help-Center/156487.html" target="_blank" rel="noopener">抖音 2026 发布时机和频率实测</a>
+      <a href="https://www.hailuoshe.com/blog/douyin-best-posting-time" target="_blank" rel="noopener">抖音什么时间发布流量最好（两周实测）</a>
+      <a href="https://www.zhanghaobang.cn/policy/douyin-violation-rules-2026-q2" target="_blank" rel="noopener">抖音 2026 Q2 违规处罚标准：信誉分与限流阈值</a>
+      <a href="https://www.wangchenyu.com/Help-Center/157003.html" target="_blank" rel="noopener">抖音违规词与内容红线 2026</a>
+      <a href="https://www.opp2.com/289424.html" target="_blank" rel="noopener">抖音账号限流、封号、养号、降权怎么做</a>
+      <a href="https://m.sohu.com/a/1044204664_121231944" target="_blank" rel="noopener">2026 年抖音短视频核心风向：三大变现风口</a>
+      <a href="https://zhuanlan.zhihu.com/p/2062833989296170954" target="_blank" rel="noopener">2026 年抖音自媒体赛道全景</a>
+      <a href="https://blog.weixindouyin.cn/douyin-qianchuan-advertising-guide-2026/" target="_blank" rel="noopener">抖音千川投放全攻略 2026</a>
+      <a href="https://www.fuyuan7.com/blog/douyin-live-ecommerce-playbook-2" target="_blank" rel="noopener">抖音直播电商操盘全链路实战</a>
+      <a href="https://www.jzl.com/news/douyin-ops-14" target="_blank" rel="noopener">抖音新号冷启动怎么破 500 播放</a>
+      <a href="https://zhuanlan.zhihu.com/p/2038966689325376187" target="_blank" rel="noopener">抖音从 0 到 1 起号全攻略（2026 版）</a>
+      <a href="https://www.sohu.com/a/1081896928_123004343" target="_blank" rel="noopener">2026 年做抖音有哪些技巧：7–15 天慢热型成长</a>
+    </div>
+    <p class="disc"><b>免责声明：</b>本文档为公开信息的归类与整理，其中「七神算法」「收藏率 40%」等为运营圈总结口径，并非抖音官方命名或官方公布的精确数值；官方口径以 2026 抖音创作者大会及抖音规则中心为准。运营策略随平台规则动态调整，请以平台最新公告为准。</p>
+  </footer>
+</main>
+
+<script>
+  // scroll progress
+  const prog=document.getElementById('prog');
+  const onScroll=()=>{
+    const h=document.documentElement;
+    const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;
+    prog.style.width=p+'%';
+  };
+  document.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  // reveal
+  const io=new IntersectionObserver((es)=>{
+    es.forEach((e,i)=>{
+      if(e.isIntersecting){
+        setTimeout(()=>e.target.classList.add('in'), (i%6)*70);
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+  // 兜底：老环境不支持 IntersectionObserver 时直接全部显示，杜绝白屏
+  if(!('IntersectionObserver' in window)){
+    document.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
+  }
+
+  // number counter
+  const cio=new IntersectionObserver((es)=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el=e.target;
+      const target=parseFloat(el.dataset.count);
+      const suffix=el.dataset.suffix||'';
+      const prefix=el.dataset.prefix||'';
+      const isFloat=el.dataset.count.includes('.');
+      let cur=0; const dur=1100; const t0=performance.now();
+      const step=(t)=>{
+        const k=Math.min((t-t0)/dur,1);
+        const v=target*(1-Math.pow(1-k,3));
+        el.textContent=prefix+(isFloat?v.toFixed(1):Math.round(v))+suffix;
+        if(k<1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      cio.unobserve(el);
+    });
+  },{threshold:.5});
+  document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+</script>
+</body>
+</html>
