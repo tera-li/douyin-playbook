@@ -1,0 +1,17 @@
+# ---------- 依赖 ----------
+creator-data/node_modules/
+
+# ---------- 抖音登录态（含 Cookie，切勿提交） ----------
+# creator-data/.douyin-profile/
+
+# ---------- 抓取数据产物（重跑脚本即可重新生成） ----------
+# creator-data/dump/
+
+# ---------- 生成的报告与分享包 ----------
+# 若希望把报告发布到 GitHub Pages，可删掉下面这行
+douyin-audit-report.html
+.trae-html-share-packages/
+
+# ---------- 系统 / 编辑器 ----------
+.DS_Store
+*.log
