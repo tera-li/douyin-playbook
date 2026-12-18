@@ -1,3 +1,17 @@
-2026/12/18-11:55:05.244 65361 Reusing MANIFEST /Users/linsurprise/Downloads/html-demo/dou-yin-demo/creator-data/.douyin-profile/Default/Local Storage/leveldb/MANIFEST-000001
-2026/12/18-11:55:05.246 65361 Recovering log #16
-2026/12/18-11:55:05.247 65361 Reusing old log /Users/linsurprise/Downloads/html-demo/dou-yin-demo/creator-data/.douyin-profile/Default/Local Storage/leveldb/000016.log 
+2026/12/18-17:26:00.150 6fbd Reusing MANIFEST /Users/linsurprise/Downloads/html-demo/dou-yin-demo/creator-data/.douyin-profile/Default/Local Storage/leveldb/MANIFEST-000001
+2026/12/18-17:26:00.154 6fbd Recovering log #16
+2026/12/18-17:26:00.155 6fbd Level-0 table #18: started
+2026/12/18-17:26:00.160 6fbd Level-0 table #18: 26611 bytes OK
+2026/12/18-17:26:00.160 6fbd Recovering log #18
+2026/12/18-17:26:00.160 6fbd Reusing old log /Users/linsurprise/Downloads/html-demo/dou-yin-demo/creator-data/.douyin-profile/Default/Local Storage/leveldb/000018.log 
+2026/12/18-17:26:00.168 6fbd Delete type=0 #16
+2026/12/18-17:26:00.168 6fbd Delete type=2 #19
+2026/12/18-17:26:00.169 6fc2 Compacting 4@0 + 1@1 files
+2026/12/18-17:26:00.177 6fc2 Generated table #19@0: 77 keys, 9055 bytes
+2026/12/18-17:26:00.177 6fc2 Compacted 4@0 + 1@1 files => 9055 bytes
+2026/12/18-17:26:00.183 6fc2 compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/12/18-17:26:00.184 6fc2 Delete type=2 #16
+2026/12/18-17:26:00.184 6fc2 Delete type=2 #13
+2026/12/18-17:26:00.184 6fc2 Delete type=2 #11
+2026/12/18-17:26:00.184 6fc2 Delete type=2 #8
+2026/12/18-17:26:00.184 6fc2 Delete type=2 #18
