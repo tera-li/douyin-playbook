@@ -4,355 +4,234 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>抖音作品诊断报告</title>
+<link rel="stylesheet" href="https://unpkg.com/element-plus@2.9.1/dist/index.css">
 <style>
-  :root{--good:#67c23a;--mid:#e6a23c;--bad:#f56c6c;--ink:#1f2329;--sub:#646a73;--line:#e5e6eb;--bg:#f5f6f7;}
+  :root{--el-color-primary:#3370ff;--good:#67c23a;--mid:#e6a23c;--bad:#f56c6c;--ink:#1f2329;--sub:#646a73;--line:#e5e6eb;--bg:#f5f6f7;}
   *{box-sizing:border-box;}
+  [v-cloak]{display:none;}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;padding:28px 20px 60px;}
-  .wrap{max-width:1180px;margin:0 auto;}
+  .wrap{max-width:1280px;margin:0 auto;}
   h1{font-size:22px;margin:0 0 6px;}
-  h2{font-size:16px;margin:30px 0 12px;padding-left:10px;border-left:4px solid #3370ff;}
-  .meta{color:var(--sub);font-size:13px;margin-bottom:16px;}
-  .hint{color:var(--sub);font-size:12px;margin:6px 0 0;}
-  .lead{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:16px 0 8px;}
-  .lead ol{margin:6px 0 0 18px;padding:0;} .lead li{margin:6px 0;}
-  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0;}
-  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center;}
-  .kpi .v{font-size:22px;font-weight:700;letter-spacing:.5px;} .kpi .l{font-size:12px;color:var(--sub);margin-top:2px;}
-  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px;}
-  th,td{padding:8px 7px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;}
-  th{background:#fafbfc;color:var(--sub);font-weight:500;font-size:12px;}
-  td.title{text-align:left;max-width:220px;white-space:normal;color:#303133;}
-  tr:last-child td{border-bottom:none;}
-  .tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:600;}
-  .tag.g{background:#eef7e6;color:var(--good);} .tag.m{background:#fdf3e3;color:var(--mid);} .tag.b{background:#fdeaea;color:var(--bad);} .tag.n{background:#f0f1f3;color:var(--sub);}
-  .bar{position:relative;height:8px;background:#eef0f2;border-radius:4px;overflow:hidden;min-width:56px;}
-  .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0;}
-  .chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;color:var(--sub);}
-  .chip b{color:var(--ink);margin-left:4px;}
-  .dot{cursor:help;margin-left:3px;}
-  .probs{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .prob{background:#fff;border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:14px 16px;}
-  .prob h3{margin:0 0 6px;font-size:14px;} .prob p{margin:4px 0;color:#4b5058;font-size:13px;}
-  .actions{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 20px 16px;} .actions li{margin:10px 0;}
-  .imps{display:grid;gap:12px;}
-  .imp{background:#fff;border:1px solid var(--line);border-left:4px solid #3370ff;border-radius:8px;padding:12px 16px;}
-  .imp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-  .imp-h h3{margin:0;font-size:14px;}
-  .pill{background:#3370ff;color:#fff;border-radius:9px;padding:1px 8px;font-size:11.5px;font-weight:600;}
-  .imp-tag{background:#eef2ff;color:#3370ff;border-radius:9px;padding:1px 8px;font-size:11.5px;}
-  .imp-line{margin:6px 0 0;font-size:13px;color:#4b5058;}
-  .imp-todo{margin:6px 0 0 18px;padding:0;font-size:13px;color:#4b5058;}
-  .imp-todo li{margin:3px 0;}
+  h2{font-size:16px;margin:28px 0 12px;padding-left:10px;border-left:4px solid #3370ff;}
+  h3{font-size:14px;margin:0 0 6px;}
+  h4{font-size:13px;color:var(--sub);margin:16px 0 6px;font-weight:600;}
+  .meta{color:var(--sub);font-size:13px;margin-bottom:10px;}
+  .hint{color:var(--sub);font-size:12px;margin:6px 0;}
+  .mt{margin-top:12px;}
+  .sec{margin:16px 0 8px;}
+  .lead-list{margin:0 0 0 18px;padding:0;} .lead-list li{margin:6px 0;}
   .hl{font-weight:700;} .g{color:var(--good);} .m{color:var(--mid);} .b{color:var(--bad);}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0;}
+  .kpis .kpi{text-align:center;} .kpis .v{font-size:22px;font-weight:700;letter-spacing:.5px;} .kpis .l{font-size:12px;color:var(--sub);margin-top:2px;}
+  .imp{margin-bottom:12px;border-left:4px solid #3370ff !important;}
+  .imp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .imp-h b{font-size:14px;}
+  .imp-line{margin:8px 0 0;font-size:13px;color:#4b5058;}
+  .imp-todo{margin:6px 0 0 18px;padding:0;font-size:13px;color:#4b5058;} .imp-todo li{margin:3px 0;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}
+  .chips-t{font-size:13px;font-weight:600;margin:12px 0 6px;}
+  .play-cell{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+  .play-bar{width:56px;flex:0 0 56px;}
+  .dot{cursor:help;}
+  .prob{margin-bottom:14px;border-left:4px solid var(--bad) !important;} .prob p{margin:4px 0;color:#4b5058;font-size:13px;}
+  .dlg-title{display:block;font-size:16px;font-weight:600;line-height:1.45;padding-right:28px;white-space:normal;}
+  .m-meta{color:var(--sub);font-size:12px;margin:0 0 6px;}
+  .m-list{margin:6px 0 0 18px;padding:0;font-size:13px;} .m-list li{margin:4px 0;color:#4b5058;}
+  .m-list li.g{color:var(--good);} .m-list li.b{color:var(--bad);}
+  .actions{margin:0 0 0 18px;padding:0;} .actions li{margin:10px 0;}
   .foot{color:var(--sub);font-size:12px;margin-top:22px;text-align:center;}
-  @media print{body{background:#fff;padding:0;} .card,.kpi,table,.prob,.actions,.lead,.imp{break-inside:avoid;}}
+  .works .el-table__row{cursor:pointer;}
+  @media print{
+    body{background:#fff;padding:0;}
+    .el-overlay,.detail-dialog{display:none !important;}
+    .el-card,.el-table,.prob,.imp,.sec{break-inside:avoid;}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>抖音作品诊断报告</h1>
-  <div class="meta">样本：内容管理最新作品中，<b>19 条有效作品</b>（已排除：私密 / 审核中 等非公开作品）｜ 生成时间：2026/12/18 10:35:02</div>
-  <div class="hint">口径：所有结论均基于「率」（互动数 ÷ 播放量），分档以<b>本账号自身中位</b>为基准（绿=优于自身中位，橙=持平，红=明显偏低）；⏳ 表示发布不足 48 小时、数据仍在爬坡。</div>
+<div id="app" v-cloak>
+  <div class="wrap">
+    <h1>{{ report.title }}</h1>
+    <div class="meta">样本：内容管理最新作品中，<b>{{ report.n }} 条有效作品</b>（已排除：{{ report.excludeDesc }}）｜ 生成时间：{{ report.generatedAt }}</div>
+    <p class="hint">口径：所有结论均基于「率」（互动数 ÷ 播放量），分档以<b>本账号自身中位</b>为基准（绿=优于自身中位，橙=持平，红=明显偏低）；⏳ 表示发布不足 48 小时、数据仍在爬坡。</p>
 
-  <div class="lead">
-    <b>总结结论</b>
-    <ol>
-      <li>播放两极分化达 <span class="hl">约 22 倍</span>：最高 13000，播放中位数仅 593。不是没流量，而是大多数作品在二级流量池被掐断。</li>
-      <li>完播率中位 <span class="b">13.6%</span>，19 条中有 <span class="b">10 条低于 15%</span>；且短作品（≤15 秒）完播中位 23.1% 明显高于长作品（>15 秒）7.7%，<b>时长是完播的拖累</b>。</li>
-      <li>综合互动率中位 1.8%；结构上「评论/点赞＝0.48、分享/点赞＝0.11」。</li>
-      <li>最高播放《26岁自考本科还有用吗，还来》：各项率指标未明显高于账号中位，更像被推荐偶然放大，而非内容力驱动。</li>
-      <li class="b">样本仅 19 条，个别爆款会显著影响结论，建议随作品积累持续观察。</li>
-    </ol>
+    <el-card shadow="never" class="sec">
+      <template #header><b>总结结论</b></template>
+      <ol class="lead-list"><li v-for="(s, i) in report.summary" :key="i" v-html="s"></li></ol>
+    </el-card>
+
+    <h2>改进点（按优先级 · 每条只改一个变量）</h2>
+    <p class="hint">排序依据：各维度「距离参考值的差距」——越靠前差距越大、越该先改。参考值＝平台常见经验线（<b>非官方阈值</b>）与本账号自身绿区（中位 ×1.25）取严；每项都给了「现状 → 目标 → 做法」，可直接照做并回看效果。</p>
+    <el-card v-for="it in report.imps" :key="it.priority" shadow="never" class="imp">
+      <div class="imp-h">
+        <el-tag effect="dark" size="small">优先级 {{ it.priority }}</el-tag>
+        <el-tag effect="plain" size="small">{{ it.tag }}</el-tag>
+        <b>{{ it.title }}</b>
+      </div>
+      <p class="imp-line"><b>现状：</b><span v-html="it.now"></span></p>
+      <p class="imp-line"><b>目标：</b>{{ it.goal }}</p>
+      <ol class="imp-todo"><li v-for="(t, i) in it.todos" :key="i">{{ t }}</li></ol>
+    </el-card>
+    <p class="hint" v-if="report.okTags.length">当前相对达标、暂不列为改进点：{{ report.okTags.join('、') }}。</p>
+
+    <div class="kpis">
+      <el-card v-for="k in report.kpis" :key="k.label" shadow="never" class="kpi">
+        <div class="v" :class="k.cls">{{ k.value }}</div>
+        <div class="l">{{ k.label }}</div>
+      </el-card>
+    </div>
+    <p class="hint">{{ report.totalNote }}</p>
+
+    <template v-if="report.insights">
+      <h2>账号整体表现 vs 同类作者（平台口径）</h2>
+      <p class="hint">统计周期：{{ report.insights.period }}。本板块为平台「周期聚合」数据，与下方「逐条作品」口径不同，用于判断账号在同类创作者中的位置。</p>
+      <el-table :data="report.insights.rows" size="small" border>
+        <el-table-column prop="label" label="指标" width="120"></el-table-column>
+        <el-table-column label="本账号"><template #default="s"><b>{{ s.row.value }}</b></template></el-table-column>
+        <el-table-column label="同类作者对比">
+          <template #default="s">
+            <el-tag :type="tagType(s.row.band)" size="small">{{ s.row.pct == null ? '-' : '超过 ' + s.row.pct + '% 同类作者' }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="百分位" width="220">
+          <template #default="s"><el-progress :percentage="s.row.pct || 0" :stroke-width="8" :show-text="false" :color="pctColor"></el-progress></template>
+        </el-table-column>
+      </el-table>
+      <template v-if="report.insights.content.length">
+        <p class="chips-t">作品数据（周期内）</p>
+        <div class="chips"><el-tag v-for="c in report.insights.content" :key="c.k" effect="plain" size="small">{{ c.k }}：{{ c.v }}</el-tag></div>
+      </template>
+      <template v-if="report.insights.fans.length">
+        <p class="chips-t">粉丝数据（周期内）</p>
+        <div class="chips"><el-tag v-for="c in report.insights.fans" :key="c.k" effect="plain" size="small">{{ c.k }}：{{ c.v }}</el-tag></div>
+      </template>
+      <p class="hint" v-if="report.insights.playAnalysis">{{ report.insights.playAnalysis }}</p>
+    </template>
+
+    <h2>逐条作品诊断（最新在前）</h2>
+    <p class="hint">点击任意一行（或点末列「查看详情」），查看该条的针对性诊断（按「曝光 → 开头 → 留存 → 互动 → 转化」漏斗逐层判断）与改进点。</p>
+    <el-table :data="report.rows" size="small" border class="works" @row-click="openDetail">
+      <el-table-column label="发布日期" width="116">
+        <template #default="s">
+          {{ s.row.date }}
+          <el-tooltip v-if="s.row.unstable" content="发布不足 48 小时，数据仍在爬坡，暂不宜下定论" placement="top">
+            <span class="dot">⏳</span>
+          </el-tooltip>
+        </template>
+      </el-table-column>
+      <el-table-column prop="dur" label="时长" width="66" align="center"></el-table-column>
+      <el-table-column label="播放" width="148" align="right">
+        <template #default="s">
+          <div class="play-cell">
+            <el-progress class="play-bar" :percentage="s.row.playPct" :show-text="false" :stroke-width="6" color="#3370ff"></el-progress>
+            <b>{{ s.row.play }}</b>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="完播率" width="84" align="center">
+        <template #default="s"><el-tag :type="tagType(s.row.finBand)" size="small">{{ s.row.finTxt }}</el-tag></template>
+      </el-table-column>
+      <el-table-column label="2秒跳出" width="84" align="center">
+        <template #default="s"><el-tag :type="tagType(s.row.bouBand)" size="small">{{ s.row.bouTxt }}</el-tag></template>
+      </el-table-column>
+      <el-table-column label="互动率" width="84" align="center">
+        <template #default="s"><el-tag :type="tagType(s.row.engBand)" size="small">{{ s.row.engTxt }}</el-tag></template>
+      </el-table-column>
+      <el-table-column label="涨粉率" width="84" align="center">
+        <template #default="s"><el-tag :type="tagType(s.row.fansBand)" size="small">{{ s.row.fansTxt }}</el-tag></template>
+      </el-table-column>
+      <el-table-column prop="like" label="赞" width="56" align="center"></el-table-column>
+      <el-table-column prop="cmt" label="评" width="56" align="center"></el-table-column>
+      <el-table-column prop="clt" label="藏" width="56" align="center"></el-table-column>
+      <el-table-column prop="shr" label="转" width="56" align="center"></el-table-column>
+      <el-table-column prop="title" label="作品" min-width="200" show-overflow-tooltip></el-table-column>
+      <el-table-column label="操作" width="92" align="center" fixed="right">
+        <template #default="s"><el-button link type="primary" size="small" @click.stop="openDetail(s.row)">查看详情</el-button></template>
+      </el-table-column>
+    </el-table>
+
+    <el-dialog v-model="dialogVisible" width="800px" top="6vh" class="detail-dialog">
+      <template #header><span class="dlg-title">{{ active ? active.title : '' }}</span></template>
+      <template v-if="active">
+        <div class="m-meta">{{ active.meta }}</div>
+        <div class="chips"><el-tag v-for="c in active.chips" :key="c.k" effect="plain" size="small">{{ c.k }}：{{ c.v }}</el-tag></div>
+        <h4>关键指标 vs 账号自身中位</h4>
+        <el-table :data="active.rows" size="small" border>
+          <el-table-column prop="label" label="指标" width="110"></el-table-column>
+          <el-table-column label="本条"><template #default="s"><b>{{ s.row.vTxt }}</b></template></el-table-column>
+          <el-table-column prop="bTxt" label="账号中位"></el-table-column>
+          <el-table-column label="相对倍数" width="110">
+            <template #default="s"><el-tag :type="tagType(s.row.band)" size="small">{{ s.row.ratioTxt }}</el-tag></template>
+          </el-table-column>
+        </el-table>
+        <el-alert v-if="active.unstable" class="mt" type="warning" :closable="false" show-icon title="⏳ 发布不足 48 小时，数据仍在爬坡，结论仅供参考。"></el-alert>
+        <h4>针对性诊断</h4>
+        <ul class="m-list"><li v-for="(d, i) in active.diag" :key="i" :class="d.level">{{ d.text }}</li></ul>
+        <h4>这条怎么改（改进点）</h4>
+        <ol class="m-list"><li v-for="(t, i) in active.tips" :key="i">{{ t }}</li></ol>
+        <template v-if="active.keep.length">
+          <h4>值得保留 / 复制</h4>
+          <ul class="m-list"><li v-for="(t, i) in active.keep" :key="i" class="g">{{ t }}</li></ul>
+        </template>
+      </template>
+    </el-dialog>
+
+    <h2>四大问题定位</h2>
+    <el-row :gutter="14">
+      <el-col :span="12" v-for="p in report.problems" :key="p.title">
+        <el-card shadow="never" class="prob">
+          <h3>{{ p.title }}</h3>
+          <p v-for="(l, i) in p.lines" :key="i" v-html="l"></p>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <h2>爆款拆解：它凭什么破圈</h2>
+    <el-table :data="report.topRows" size="small" border>
+      <el-table-column prop="name" label="指标" width="140"></el-table-column>
+      <el-table-column :label="report.topLabel"><template #default="s"><b>{{ s.row.vTxt }}</b></template></el-table-column>
+      <el-table-column prop="bTxt" label="账号中位"></el-table-column>
+      <el-table-column prop="ratioTxt" label="倍数" width="120"></el-table-column>
+    </el-table>
+    <p class="hint" v-html="report.topHint"></p>
+
+    <h2>行动清单（每条只改一个变量）</h2>
+    <el-card shadow="never"><ol class="actions"><li v-for="(a, i) in report.actions" :key="i" v-html="a"></li></ol></el-card>
+
+    <div class="foot">数据来源：抖音创作者中心 · 内容管理列表｜指标为抓取快照，作品仍在上量时数值会变动；分档基准为账号自身，非平台官方阈值</div>
   </div>
-
-  <h2>改进点（按优先级 · 每条只改一个变量）</h2>
-  <p class="hint">排序依据：各维度「距离参考值的差距」——越靠前差距越大、越该先改。参考值＝平台常见经验线（<b>非官方阈值</b>）与本账号自身绿区（中位 ×1.25）取严；每项都给了「现状 → 目标 → 做法」，可直接照做并回看效果。</p>
-  <div class="imps">
-    <div class="imp">
-      <div class="imp-h"><span class="pill">优先级 1</span><span class="imp-tag">时长</span><h3>压时长：短作品完播更稳</h3></div>
-      <p class="imp-line"><b>现状：</b>短作品（≤15 秒）完播中位 <b class="g">23.1%</b>，长作品（>15 秒）<b class="b">7.7%</b>，相差 15.4 个百分点。</p>
-      <p class="imp-line"><b>目标：</b>后续作品以 ≤15 秒为主（信息密度优先），只在确有纵深时做长</p>
-      <ul class="imp-todo"><li>超过 15 秒的内容拆成系列，或砍到只保留一个核心信息点。</li><li>若某条长作品 2 秒跳出不高、完播却很低，问题在中段：逐段自问「这段删掉会怎样」。</li></ul>
-    </div>
-    <div class="imp">
-      <div class="imp-h"><span class="pill">优先级 2</span><span class="imp-tag">留存层</span><h3>完播率：决定能否进入下一级流量池</h3></div>
-      <p class="imp-line"><b>现状：</b>完播率中位 <b class="b">13.6%</b>，19 条中 <b class="b">10 条低于 15%</b>，最低《美，大自然的调色盘#治愈系风》仅 1.5%。</p>
-      <p class="imp-line"><b>目标：</b>完播率中位 → ≥ 25%</p>
-      <ul class="imp-todo"><li>前 3 秒交代「这条能给你什么」，中段删掉与主信息无关的一切铺垫（中后段拖沓是完播流失的主因）。</li><li>结尾用一句收束或反转收住，不要信息没给完就戛然而止。</li><li>每条只测一个变量（时长 / 钩子 / 选题），用下一批作品验证中位是否被拉上去。</li></ul>
-    </div>
-    <div class="imp">
-      <div class="imp-h"><span class="pill">优先级 3</span><span class="imp-tag">开头</span><h3>前 2 秒：别让人「还没看就划走」</h3></div>
-      <p class="imp-line"><b>现状：</b>2 秒跳出中位 <b class="m">32.5%</b>，最高《美，大自然的调色盘#治愈系风》<b class="b">59.5%</b>。</p>
-      <p class="imp-line"><b>目标：</b>2 秒跳出中位 → ≤ 26%</p>
-      <ul class="imp-todo"><li>第 1 秒直接给结果 / 冲突 / 悬念 / 反常识，不要铺垫、不要片头 logo。</li><li>用大字幕把「痛点或结论」压在画面中央，静音也能看懂。</li><li>把最抓人的那一帧剪到开头，而不是按拍摄时间顺序铺陈。</li></ul>
-    </div>
-    <div class="imp">
-      <div class="imp-h"><span class="pill">优先级 4</span><span class="imp-tag">转化</span><h3>给「关注」一个明确的理由</h3></div>
-      <p class="imp-line"><b>现状：</b>涨粉率中位 <b>0.00%</b>；数据中心显示周期内粉丝净增 <b>18</b>。</p>
-      <p class="imp-line"><b>目标：</b>涨粉率 → ≥ 0.00%</p>
-      <ul class="imp-todo"><li>固定人设与更新承诺（如「每天一支宝宝睡眠实录」），让人知道关注后能得到什么。</li><li>同一主题做成系列，形成「追更」预期。</li><li>结尾引导关注要落到「下一步能得到什么」，而不是干喊「求关注」。</li></ul>
-    </div>
-    <div class="imp">
-      <div class="imp-h"><span class="pill">优先级 5</span><span class="imp-tag">节奏·样本</span><h3>稳定发布，先解决「样本太小」</h3></div>
-      <p class="imp-line"><b>现状：</b>本次可分析公开作品 <b>19 条</b>；样本不足 20 条，个别爆款会明显影响结论。</p>
-      <p class="imp-line"><b>目标：</b>每周 ≥ 3 条、连续 4 周，让「自身中位基准」稳定可比</p>
-      <ul class="imp-todo"><li>固定发布时段，保持账号活跃度。</li><li>长期私密的作品建议整理（清理或转公开），减少统计噪声。</li><li>每条只改一个变量，便于把效果归因到具体动作。</li></ul>
-    </div>
-    <div class="imp">
-      <div class="imp-h"><span class="pill">优先级 6</span><span class="imp-tag">封面·标题</span><h3>封面与标题：决定「点不点」</h3></div>
-      <p class="imp-line"><b>现状：</b>数据中心（周期内）：封面点击率 <b>15.33%</b>，平均播放时长 <b>7.65s</b>，5 秒完播率 <b>42.73%</b>。</p>
-      <p class="imp-line"><b>目标：</b>让封面点击率环比上升（在数据中心对比上一周期即可）</p>
-      <ul class="imp-todo"><li>封面主体（人脸 / 宝宝表情）占比 > 50%，配一句大字标题，避免信息过载。</li><li>标题前 10 字露出关键词与利益点，便于平台做文本匹配分发。</li><li>同一支内容换封面 / 标题做 A/B，观察点击率变化。</li></ul>
-    </div></div>
-  <p class="hint">当前相对达标、暂不列为改进点：互动·评论、互动·分享、互动·收藏。</p>
-
-  <div class="kpis">
-    <div class="kpi"><div class="v b">13.6%</div><div class="l">完播率中位</div></div>
-    <div class="kpi"><div class="v m">1.8%</div><div class="l">综合互动率中位</div></div>
-    <div class="kpi"><div class="v">0.0%</div><div class="l">涨粉率中位</div></div>
-    <div class="kpi"><div class="v">593</div><div class="l">播放中位数</div></div>
-    <div class="kpi"><div class="v m">32.5%</div><div class="l">2秒跳出中位</div></div>
-  </div>
-  <p class="hint">合计：19 条吸粉 15、分享 35（绝对量仅作参考，判断优劣请以上表「率」为准）。</p>
-
-  <h2>账号整体表现 vs 同类作者（平台口径）</h2>
-  <p class="hint">统计周期：2026-12-11 至 2026-12-17（获取权限后次日起生产数据，每日12点更新）。本板块为平台「周期聚合」数据，与下方「逐条作品」口径不同，用于判断账号在同类创作者中的位置。</p>
-  <table>
-    <thead><tr><th>指标</th><th>本账号</th><th>同类作者对比</th><th>百分位</th></tr></thead>
-    <tbody><tr>
-      <td>播放量</td><td><b>1.49万</b></td>
-      <td><span class="tag g">超过 100% 同类作者</span></td>
-      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:100%;background:#67c23a"></i></span></td></tr><tr>
-      <td>互动率</td><td><b>1.4%</b></td>
-      <td><span class="tag g">超过 97% 同类作者</span></td>
-      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:97%;background:#67c23a"></i></span></td></tr><tr>
-      <td>完播率</td><td><b>35.5%</b></td>
-      <td><span class="tag g">超过 88% 同类作者</span></td>
-      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:88%;background:#67c23a"></i></span></td></tr><tr>
-      <td>作品数</td><td><b>6</b></td>
-      <td><span class="tag g">超过 95% 同类作者</span></td>
-      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:95%;background:#67c23a"></i></span></td></tr><tr>
-      <td>粉丝净增</td><td><b>18</b></td>
-      <td><span class="tag g">超过 98% 同类作者</span></td>
-      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:98%;background:#67c23a"></i></span></td></tr></tbody>
-  </table>
-  <p style="margin:12px 0 4px"><b>作品数据（周期内）</b></p><div class="chips"><span class="chip">总播放量<b>1.49万</b></span><span class="chip">总点赞量<b>125</b></span><span class="chip">总分享量<b>2</b></span><span class="chip">总评论量<b>71</b></span><span class="chip">5秒完播率<b>42.73%</b></span><span class="chip">2秒跳出率<b>26.81%</b></span><span class="chip">封面点击率<b>15.33%</b></span><span class="chip">平均播放时长<b>7.65s</b></span></div>
-  <p style="margin:12px 0 4px"><b>粉丝数据（周期内）</b></p><div class="chips"><span class="chip">总粉丝量<b>72</b></span><span class="chip">粉丝净增<b>18</b></span><span class="chip">吸粉量<b>21</b></span><span class="chip">脱粉量<b>3</b></span><span class="chip">回访粉丝量<b>14</b></span></div>
-  <p class="hint">您的视频播放量为1.49万，高于99.53%的同类创作者</p>
-
-  <h2>逐条作品诊断（最新在前）</h2>
-  <table>
-    <thead><tr><th>发布日期</th><th>时长</th><th>播放</th><th>完播率</th><th>2秒跳出</th><th>互动率</th><th>涨粉率</th><th>赞</th><th>评</th><th>藏</th><th>转</th><th>作品</th></tr></thead>
-    <tbody><tr>
-    <td>2026-12-18<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:18</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:12%;background:#3370ff"></i></span><b>1593</b></div></td>
-    <td><span class="tag g">20.8%</span></td>
-    <td><span class="tag g">25.8%</span></td>
-    <td><span class="tag b">1.2%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>10</td><td>6</td><td>1</td><td>2</td>
-    <td class="title" title="宝宝睡觉之前总是想吃安抚奶嘴 你们家宝宝是不是也是一含就安静，拿出来就哭#原创作品真实生活分享计划 #安抚奶嘴该不该用 #新手妈妈带娃日常 #小月龄宝宝">宝宝睡觉之前总是想吃安抚奶嘴 你们家宝宝是不是也是一含就安静，拿出来就哭#原创作品真实生活分享计划 #安抚奶嘴该不该用 #新手妈妈带娃日常 #小月龄宝宝</td></tr><tr>
-    <td>2026-12-17<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:45</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>168</b></div></td>
-    <td><span class="tag b">6.6%</span></td>
-    <td><span class="tag m">26.7%</span></td>
-    <td><span class="tag g">7.7%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>10</td><td>2</td><td>1</td><td>0</td>
-    <td class="title" title="三月龄宝宝早起在干嘛 #小月龄睡眠 #带娃日常 #人类幼崽">三月龄宝宝早起在干嘛 #小月龄睡眠 #带娃日常 #人类幼崽</td></tr><tr>
-    <td>2026-12-17<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:08</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>301</b></div></td>
-    <td><span class="tag g">23.1%</span></td>
-    <td><span class="tag m">33.0%</span></td>
-    <td><span class="tag g">3.3%</span></td>
-    <td><span class="tag n">0.3%</span></td>
-    <td>10</td><td>0</td><td>0</td><td>0</td>
-    <td class="title" title="你这个惹人的小宝贝 #抖音玩法合伙人计划 #创意文案玩法集">你这个惹人的小宝贝 #抖音玩法合伙人计划 #创意文案玩法集</td></tr><tr>
-    <td>2026-12-17<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:15</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>220</b></div></td>
-    <td><span class="tag b">10.4%</span></td>
-    <td><span class="tag m">33.5%</span></td>
-    <td><span class="tag g">5.0%</span></td>
-    <td><span class="tag n">0.5%</span></td>
-    <td>8</td><td>3</td><td>0</td><td>0</td>
-    <td class="title" title="天气冷啦在家闲逛#趴卧练习 #居家带娃日常">天气冷啦在家闲逛#趴卧练习 #居家带娃日常</td></tr><tr>
-    <td>2026-12-16<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:15</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:7%;background:#3370ff"></i></span><b>876</b></div></td>
-    <td><span class="tag g">24.5%</span></td>
-    <td><span class="tag m">32.0%</span></td>
-    <td><span class="tag m">2.1%</span></td>
-    <td><span class="tag n">0.1%</span></td>
-    <td>12</td><td>6</td><td>0</td><td>0</td>
-    <td class="title" title="慌啥子嘛慢慢来 #记录婴儿的软萌小模样 #奶fufu的小宝贝 #慌啥子慌">慌啥子嘛慢慢来 #记录婴儿的软萌小模样 #奶fufu的小宝贝 #慌啥子慌</td></tr><tr>
-    <td>2026-12-16<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:05</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:75%;background:#3370ff"></i></span><b>9800</b></div></td>
-    <td><span class="tag g">40.0%</span></td>
-    <td><span class="tag g">22.4%</span></td>
-    <td><span class="tag b">0.8%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>27</td><td>51</td><td>4</td><td>1</td>
-    <td class="title" title="医生说是鼻泪管堵塞了，让我去上级医院做检查#鼻泪管堵塞 #记录宝宝成长">医生说是鼻泪管堵塞了，让我去上级医院做检查#鼻泪管堵塞 #记录宝宝成长</td></tr><tr>
-    <td>2026-12-15</td><td>00:08</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:27%;background:#3370ff"></i></span><b>3458</b></div></td>
-    <td><span class="tag g">34.7%</span></td>
-    <td><span class="tag m">30.5%</span></td>
-    <td><span class="tag m">1.8%</span></td>
-    <td><span class="tag n">0.1%</span></td>
-    <td>51</td><td>6</td><td>5</td><td>1</td>
-    <td class="title" title="刚睡醒的宝宝#婴语交流 #爱笑的婴儿 #小月龄的可爱暴击 #">刚睡醒的宝宝#婴语交流 #爱笑的婴儿 #小月龄的可爱暴击 #</td></tr><tr>
-    <td>2026-11-24</td><td>00:08</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:5%;background:#3370ff"></i></span><b>697</b></div></td>
-    <td><span class="tag g">23.8%</span></td>
-    <td><span class="tag m">31.3%</span></td>
-    <td><span class="tag g">3.2%</span></td>
-    <td><span class="tag n">0.3%</span></td>
-    <td>15</td><td>5</td><td>0</td><td>2</td>
-    <td class="title" title="还是爸爸带娃睡得快#新手奶爸哄娃 #在爸爸怀里乖乖入睡的小宝贝 #宝宝日记">还是爸爸带娃睡得快#新手奶爸哄娃 #在爸爸怀里乖乖入睡的小宝贝 #宝宝日记</td></tr><tr>
-    <td>2026-11-23</td><td>00:12</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>410</b></div></td>
-    <td><span class="tag m">14.9%</span></td>
-    <td><span class="tag b">43.7%</span></td>
-    <td><span class="tag g">8.0%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>23</td><td>8</td><td>0</td><td>2</td>
-    <td class="title" title="睡觉前的状态#软萌小婴儿 #人类幼崽 #睡觉的最高境界">睡觉前的状态#软萌小婴儿 #人类幼崽 #睡觉的最高境界</td></tr><tr>
-    <td>2026-11-21</td><td>00:20</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>329</b></div></td>
-    <td><span class="tag b">8.1%</span></td>
-    <td><span class="tag m">27.7%</span></td>
-    <td><span class="tag g">4.3%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>12</td><td>2</td><td>0</td><td>0</td>
-    <td class="title" title="一根绳子硬控宝宝半小时#小月龄宝宝晒太阳 #宝宝练新技能 #小月龄宝宝自己玩">一根绳子硬控宝宝半小时#小月龄宝宝晒太阳 #宝宝练新技能 #小月龄宝宝自己玩</td></tr><tr>
-    <td>2026-11-01</td><td>00:08</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>273</b></div></td>
-    <td><span class="tag m">14.8%</span></td>
-    <td><span class="tag b">52.9%</span></td>
-    <td><span class="tag m">1.5%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>4</td><td>0</td><td>0</td><td>0</td>
-    <td class="title" title="无作品描述">无作品描述</td></tr><tr>
-    <td>2026-04-19</td><td>00:42</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:10%;background:#3370ff"></i></span><b>1355</b></div></td>
-    <td><span class="tag b">8.4%</span></td>
-    <td><span class="tag m">30.9%</span></td>
-    <td><span class="tag m">2.0%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>9</td><td>3</td><td>1</td><td>14</td>
-    <td class="title" title="打急眼了#switch游戏 #双人游戏 #羽毛球 #体感互动">打急眼了#switch游戏 #双人游戏 #羽毛球 #体感互动</td></tr><tr>
-    <td>2025-11-02</td><td>00:48</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:5%;background:#3370ff"></i></span><b>593</b></div></td>
-    <td><span class="tag b">1.5%</span></td>
-    <td><span class="tag b">59.5%</span></td>
-    <td><span class="tag b">0.8%</span></td>
-    <td><span class="tag n">0.2%</span></td>
-    <td>5</td><td>0</td><td>0</td><td>0</td>
-    <td class="title" title="美，大自然的调色盘#治愈系风景 #九寨沟风景">美，大自然的调色盘#治愈系风景 #九寨沟风景</td></tr><tr>
-    <td>2025-01-28</td><td>00:16</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>210</b></div></td>
-    <td><span class="tag b">7.3%</span></td>
-    <td><span class="tag b">55.6%</span></td>
-    <td><span class="tag b">1.4%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>3</td><td>0</td><td>0</td><td>0</td>
-    <td class="title" title="除夕快乐🎇#烟花 #除夕快乐">除夕快乐🎇#烟花 #除夕快乐</td></tr><tr>
-    <td>2024-10-03</td><td>00:08</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:14%;background:#3370ff"></i></span><b>1784</b></div></td>
-    <td><span class="tag m">12.4%</span></td>
-    <td><span class="tag b">49.6%</span></td>
-    <td><span class="tag b">0.8%</span></td>
-    <td><span class="tag n">0.1%</span></td>
-    <td>12</td><td>2</td><td>0</td><td>0</td>
-    <td class="title" title="#一起看海 #旅行碎片 #风和自由">#一起看海 #旅行碎片 #风和自由</td></tr><tr>
-    <td>2024-10-03</td><td>00:18</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>333</b></div></td>
-    <td><span class="tag b">7.7%</span></td>
-    <td><span class="tag m">33.7%</span></td>
-    <td><span class="tag b">1.2%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>3</td><td>0</td><td>1</td><td>0</td>
-    <td class="title" title="#保持热爱奔赴山海 #风和自由">#保持热爱奔赴山海 #风和自由</td></tr><tr>
-    <td>2024-02-04</td><td>00:11</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:5%;background:#3370ff"></i></span><b>619</b></div></td>
-    <td><span class="tag n">-</span></td>
-    <td><span class="tag n">-</span></td>
-    <td><span class="tag m">1.8%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>9</td><td>2</td><td>0</td><td>0</td>
-    <td class="title" title="回家过年啦#已经提前进入过年状态了">回家过年啦#已经提前进入过年状态了</td></tr><tr>
-    <td>2023-04-16</td><td>01:48</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:100%;background:#3370ff"></i></span><b>13000</b></div></td>
-    <td><span class="tag n">-</span></td>
-    <td><span class="tag n">-</span></td>
-    <td><span class="tag m">1.7%</span></td>
-    <td><span class="tag n">0.0%</span></td>
-    <td>108</td><td>62</td><td>35</td><td>13</td>
-    <td class="title" title="26岁自考本科还有用吗，还来得及吗#自考 #自考本科 #学历提升 #vlog日常 #一日三餐人间烟火简单而美味">26岁自考本科还有用吗，还来得及吗#自考 #自考本科 #学历提升 #vlog日常 #一日三餐人间烟火简单而美味</td></tr><tr>
-    <td>2021-06-06</td><td>00:02</td>
-    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
-      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>0</b></div></td>
-    <td><span class="tag n">-</span></td>
-    <td><span class="tag n">-</span></td>
-    <td><span class="tag n">-</span></td>
-    <td><span class="tag n">-</span></td>
-    <td>0</td><td>0</td><td>0</td><td>0</td>
-    <td class="title" title="无作品描述">无作品描述</td></tr></tbody>
-  </table>
-
-  <h2>四大问题定位</h2>
-  <div class="probs">
-    <div class="prob"><h3>问题一 · 完播率（留存层）</h3>
-      <p>完播率中位 <b class="b">13.6%</b>，19 条中 <b class="b">10 条 &lt; 15%</b>，最低《美，大自然的调色盘#治愈系风》仅 <b class="b">1.5%</b>。</p>
-      <p>完播率是二级流量池的核心门槛，低于同赛道均值即停止推荐 —— 这是「推不出去」的第一主因。</p></div>
-    <div class="prob"><h3>问题二 · 时长拖累</h3>
-      <p>短作品（≤15 秒）完播中位 <b class="g">23.1%</b>，长作品（>15 秒）<b class="b">7.7%</b>。</p>
-      <p>若某条长作品 2 秒跳出不高但完播极低，说明<b>问题出在中后段拖沓</b>，不是开头。</p></div>
-    <div class="prob"><h3>问题三 · 开头钩子（2 秒跳出）</h3>
-      <p>2 秒跳出中位 <b>32.5%</b>，最高的是《美，大自然的调色盘#治愈系风》<b class="b">59.5%</b>，即一半以上的人没看够 2 秒就划走。</p>
-      <p>这类作品在初始池就流失 —— 直接对应<b>「没人看」（曝光进不去）</b>。目标：压到 30% 以下。</p></div>
-    <div class="prob"><h3>问题四 · 互动结构（扩散层）</h3>
-      <p>评论/点赞＝<b>0.48</b>，分享/点赞＝<b>0.11</b>，收藏/点赞＝<b>0.15</b>。</p>
-      <p>互动结构相对均衡。</p></div>
-  </div>
-
-  <h2>爆款拆解：它凭什么破圈</h2>
-  <table>
-    <thead><tr><th>指标</th><th>最高播放《26岁自考本科还有用吗，》</th><th>账号中位</th><th>倍数</th></tr></thead>
-    <tbody>
-      <tr><td>综合互动率</td><td><b>1.7%</b></td><td>1.8%</td><td>0.93×</td></tr><tr><td>分享率</td><td><b>0.1%</b></td><td>0.0%</td><td>-</td></tr><tr><td>涨粉率</td><td><b>0.0%</b></td><td>0.0%</td><td>-</td></tr><tr><td>完播率</td><td><b>-</b></td><td>13.6%</td><td>-</td></tr>
-    </tbody>
-  </table>
-  <p class="hint">该作品各率指标未显著高于中位，破圈更多来自推荐放大；下一支作品应主动补齐互动与转发要素。</p>
-
-  <h2>行动清单（每条只改一个变量）</h2>
-  <div class="actions"><ol>
-    <li><b>把时长压到 8~15 秒。</b>超过 20 秒的内容拆分或砍掉中段废话；长作品完播撑不住等于「发废」。</li>
-    <li><b>前 2 秒给钩子。</b>结果前置 / 冲突 / 悬念 / 反差，目标把 2 秒跳出率压到 30% 以下。</li>
-    <li><b>选题往「能引发评论」走。</b>提问式、共鸣式、轻微争议式；目标是让评论率接近或超过自身中位。</li>
-    <li><b>给内容加「社交货币」。</b>有用、有趣、有情绪至少占一样，把分享率拉起来（分享是最强的破圈信号）。</li>
-    <li><b>给关注一个理由。</b>固定人设 / 持续价值，把涨粉率（关注转化）拉上去。</li>
-  </ol></div>
-
-  <div class="foot">数据来源：抖音创作者中心 · 内容管理列表｜指标为抓取快照，作品仍在上量时数值会变动；分档基准为账号自身，非平台官方阈值</div>
 </div>
+
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/element-plus@2.9.1/dist/index.full.min.js"></script>
+<script src="https://unpkg.com/element-plus@2.9.1/dist/locale/zh-cn.js"></script>
+<script>
+  var REPORT = {"title":"抖音作品诊断报告","generatedAt":"2026/12/18 11:27:39","n":19,"excludeDesc":"私密 / 审核中 等非公开作品","summary":["播放两极分化达 \u003cspan class=\"hl\">约 22 倍\u003c/span>：最高 13000，播放中位数仅 594。不是没流量，而是大多数作品在二级流量池被掐断。","完播率中位 \u003cspan class=\"b\">13.6%\u003c/span>，19 条中有 \u003cspan class=\"b\">10 条低于 15%\u003c/span>；且短作品（≤15 秒）完播中位 23.3% 明显高于长作品（>15 秒）7.7%，\u003cb>时长是完播的拖累\u003c/b>。","综合互动率中位 1.8%；结构上「评论/点赞＝0.51、分享/点赞＝0.12」。","最高播放《26岁自考本科还有用吗，还来》：各项率指标未明显高于账号中位，更像被推荐偶然放大，而非内容力驱动。","\u003cspan class=\"b\">样本仅 19 条，个别爆款会显著影响结论，建议随作品积累持续观察。\u003c/span>"],"imps":[{"score":66.95315857327031,"tag":"时长","title":"压时长：短作品完播更稳","now":"短作品（≤15 秒）完播中位 \u003cb class=\"g\">23.3%\u003c/b>，长作品（>15 秒）\u003cb class=\"b\">7.7%\u003c/b>，相差 15.6 个百分点。","goal":"后续作品以 ≤15 秒为主（信息密度优先），只在确有纵深时做长","todos":["超过 15 秒的内容拆成系列，或砍到只保留一个核心信息点。","若某条长作品 2 秒跳出不高、完播却很低，问题在中段：逐段自问「这段删掉会怎样」。"],"priority":1},{"score":45.599999999999994,"tag":"留存层","title":"完播率：决定能否进入下一级流量池","now":"完播率中位 \u003cb class=\"b\">13.6%\u003c/b>，19 条中 \u003cb class=\"b\">10 条低于 15%\u003c/b>，最低《美，大自然的调色盘#治愈系风》仅 1.5%。","goal":"完播率中位 → ≥ 25%","todos":["前 3 秒交代「这条能给你什么」，中段删掉与主信息无关的一切铺垫（中后段拖沓是完播流失的主因）。","结尾用一句收束或反转收住，不要信息没给完就戛然而止。","每条只测一个变量（时长 / 钩子 / 选题），用下一批作品验证中位是否被拉上去。"],"priority":2},{"score":17.44833333333333,"tag":"开头","title":"前 2 秒：别让人「还没看就划走」","now":"2 秒跳出中位 \u003cb class=\"m\">32.3%\u003c/b>，最高《美，大自然的调色盘#治愈系风》\u003cb class=\"b\">59.5%\u003c/b>。","goal":"2 秒跳出中位 → ≤ 25.8%","todos":["第 1 秒直接给结果 / 冲突 / 悬念 / 反常识，不要铺垫、不要片头 logo。","用大字幕把「痛点或结论」压在画面中央，静音也能看懂。","把最抓人的那一帧剪到开头，而不是按拍摄时间顺序铺陈。"],"priority":3},{"score":12,"tag":"转化","title":"给「关注」一个明确的理由","now":"涨粉率中位 \u003cb>0.00%\u003c/b>。","goal":"涨粉率 → ≥ 0.00%","todos":["固定人设与更新承诺（如「每天一支宝宝睡眠实录」），让人知道关注后能得到什么。","同一主题做成系列，形成「追更」预期。","结尾引导关注要落到「下一步能得到什么」，而不是干喊「求关注」。"],"priority":4},{"score":10,"tag":"节奏·样本","title":"稳定发布，先解决「样本太小」","now":"本次可分析公开作品 \u003cb>19 条\u003c/b>；样本不足 20 条，个别爆款会明显影响结论。","goal":"每周 ≥ 3 条、连续 4 周，让「自身中位基准」稳定可比","todos":["固定发布时段，保持账号活跃度。","长期私密的作品建议整理（清理或转公开），减少统计噪声。","每条只改一个变量，便于把效果归因到具体动作。"],"priority":5}],"okTags":["互动·评论","互动·分享","互动·收藏"],"kpis":[{"label":"完播率中位","value":"13.6%","cls":"b"},{"label":"综合互动率中位","value":"1.8%","cls":"m"},{"label":"涨粉率中位","value":"0.0%","cls":""},{"label":"播放中位数","value":"594","cls":""},{"label":"2秒跳出中位","value":"32.3%","cls":"m"}],"totalNote":"合计：19 条吸粉 15、分享 39（绝对量仅作参考，判断优劣请以上表「率」为准）。","insights":{"period":"2026-12-11 至 2026-12-17（获取权限后次日起生产数据，每日12点更新）","rows":[{"label":"播放量","value":"0","pct":null,"band":"n"},{"label":"互动率","value":"0.0%","pct":null,"band":"n"},{"label":"完播率","value":"0.0%","pct":null,"band":"n"},{"label":"作品数","value":"0","pct":null,"band":"n"},{"label":"粉丝净增","value":"0","pct":null,"band":"n"}],"content":[],"fans":[],"playAnalysis":"您的视频播放量为0，低于100%的同类创作者。作品内容是提升播放量的制胜法宝，可以关注同行业热门作品的拍摄技巧，还可以巧用热门话题、热门音乐和道具，继续加油"},"rows":[{"i":0,"date":"2026-12-18","unstable":true,"dur":"00:18","play":4296,"playPct":33,"finTxt":"20.7%","finBand":"g","bouTxt":"22.7%","bouBand":"g","engTxt":"1.0%","engBand":"b","fansTxt":"0.0%","fansBand":"n","like":16,"cmt":20,"clt":1,"shr":6,"title":"宝宝睡觉之前总是想吃安抚奶嘴 你们家宝宝是不是也是一含就安静，拿出来就哭#原创作品真实生活分享计划 #安抚奶嘴该不该用 #新手妈妈带娃日常 #小月龄宝宝"},{"i":1,"date":"2026-12-17","unstable":true,"dur":"00:45","play":171,"playPct":4,"finTxt":"6.4%","finBand":"b","bouTxt":"26.5%","bouBand":"m","engTxt":"7.6%","engBand":"g","fansTxt":"0.0%","fansBand":"n","like":10,"cmt":2,"clt":1,"shr":0,"title":"三月龄宝宝早起在干嘛 #小月龄睡眠 #带娃日常 #人类幼崽"},{"i":2,"date":"2026-12-17","unstable":true,"dur":"00:08","play":302,"playPct":4,"finTxt":"23.3%","finBand":"g","bouTxt":"32.7%","bouBand":"m","engTxt":"3.3%","engBand":"g","fansTxt":"0.3%","fansBand":"n","like":10,"cmt":0,"clt":0,"shr":0,"title":"你这个惹人的小宝贝 #抖音玩法合伙人计划 #创意文案玩法集"},{"i":3,"date":"2026-12-17","unstable":true,"dur":"00:15","play":222,"playPct":4,"finTxt":"10.4%","finBand":"b","bouTxt":"33.6%","bouBand":"m","engTxt":"5.0%","engBand":"g","fansTxt":"0.5%","fansBand":"n","like":8,"cmt":3,"clt":0,"shr":0,"title":"天气冷啦在家闲逛#趴卧练习 #居家带娃日常"},{"i":4,"date":"2026-12-16","unstable":true,"dur":"00:15","play":876,"playPct":7,"finTxt":"24.5%","finBand":"g","bouTxt":"31.9%","bouBand":"m","engTxt":"2.1%","engBand":"m","fansTxt":"0.1%","fansBand":"n","like":12,"cmt":6,"clt":0,"shr":0,"title":"慌啥子嘛慢慢来 #记录婴儿的软萌小模样 #奶fufu的小宝贝 #慌啥子慌"},{"i":5,"date":"2026-12-16","unstable":true,"dur":"00:05","play":9807,"playPct":75,"finTxt":"40.0%","finBand":"g","bouTxt":"22.5%","bouBand":"g","engTxt":"0.8%","engBand":"b","fansTxt":"0.0%","fansBand":"n","like":27,"cmt":51,"clt":4,"shr":1,"title":"医生说是鼻泪管堵塞了，让我去上级医院做检查#鼻泪管堵塞 #记录宝宝成长"},{"i":6,"date":"2026-12-15","unstable":false,"dur":"00:08","play":3471,"playPct":27,"finTxt":"34.7%","finBand":"g","bouTxt":"30.5%","bouBand":"m","engTxt":"1.8%","engBand":"m","fansTxt":"0.1%","fansBand":"n","like":51,"cmt":6,"clt":5,"shr":1,"title":"刚睡醒的宝宝#婴语交流 #爱笑的婴儿 #小月龄的可爱暴击 #"},{"i":7,"date":"2026-11-24","unstable":false,"dur":"00:08","play":698,"playPct":5,"finTxt":"23.8%","finBand":"g","bouTxt":"31.3%","bouBand":"m","engTxt":"3.2%","engBand":"g","fansTxt":"0.3%","fansBand":"n","like":15,"cmt":5,"clt":0,"shr":2,"title":"还是爸爸带娃睡得快#新手奶爸哄娃 #在爸爸怀里乖乖入睡的小宝贝 #宝宝日记"},{"i":8,"date":"2026-11-23","unstable":false,"dur":"00:12","play":411,"playPct":4,"finTxt":"14.9%","finBand":"m","bouTxt":"43.7%","bouBand":"b","engTxt":"8.0%","engBand":"g","fansTxt":"0.0%","fansBand":"n","like":23,"cmt":8,"clt":0,"shr":2,"title":"睡觉前的状态#软萌小婴儿 #人类幼崽 #睡觉的最高境界"},{"i":9,"date":"2026-11-21","unstable":false,"dur":"00:20","play":330,"playPct":4,"finTxt":"8.1%","finBand":"b","bouTxt":"27.7%","bouBand":"m","engTxt":"4.2%","engBand":"g","fansTxt":"0.0%","fansBand":"n","like":12,"cmt":2,"clt":0,"shr":0,"title":"一根绳子硬控宝宝半小时#小月龄宝宝晒太阳 #宝宝练新技能 #小月龄宝宝自己玩"},{"i":10,"date":"2026-11-01","unstable":false,"dur":"00:08","play":274,"playPct":4,"finTxt":"14.8%","finBand":"m","bouTxt":"52.9%","bouBand":"b","engTxt":"1.5%","engBand":"m","fansTxt":"0.0%","fansBand":"n","like":4,"cmt":0,"clt":0,"shr":0,"title":"无作品描述"},{"i":11,"date":"2026-04-19","unstable":false,"dur":"00:42","play":1356,"playPct":10,"finTxt":"8.4%","finBand":"b","bouTxt":"30.9%","bouBand":"m","engTxt":"2.0%","engBand":"m","fansTxt":"0.0%","fansBand":"n","like":9,"cmt":3,"clt":1,"shr":14,"title":"打急眼了#switch游戏 #双人游戏 #羽毛球 #体感互动"},{"i":12,"date":"2025-11-02","unstable":false,"dur":"00:48","play":594,"playPct":5,"finTxt":"1.5%","finBand":"b","bouTxt":"59.5%","bouBand":"b","engTxt":"0.8%","engBand":"b","fansTxt":"0.2%","fansBand":"n","like":5,"cmt":0,"clt":0,"shr":0,"title":"美，大自然的调色盘#治愈系风景 #九寨沟风景"},{"i":13,"date":"2025-01-28","unstable":false,"dur":"00:16","play":211,"playPct":4,"finTxt":"7.3%","finBand":"b","bouTxt":"55.6%","bouBand":"b","engTxt":"1.4%","engBand":"b","fansTxt":"0.0%","fansBand":"n","like":3,"cmt":0,"clt":0,"shr":0,"title":"除夕快乐🎇#烟花 #除夕快乐"},{"i":14,"date":"2024-10-03","unstable":false,"dur":"00:08","play":1784,"playPct":14,"finTxt":"12.4%","finBand":"m","bouTxt":"49.6%","bouBand":"b","engTxt":"0.8%","engBand":"b","fansTxt":"0.1%","fansBand":"n","like":12,"cmt":2,"clt":0,"shr":0,"title":"#一起看海 #旅行碎片 #风和自由"},{"i":15,"date":"2024-10-03","unstable":false,"dur":"00:18","play":333,"playPct":4,"finTxt":"7.7%","finBand":"b","bouTxt":"33.7%","bouBand":"m","engTxt":"1.2%","engBand":"b","fansTxt":"0.0%","fansBand":"n","like":3,"cmt":0,"clt":1,"shr":0,"title":"#保持热爱奔赴山海 #风和自由"},{"i":16,"date":"2024-02-04","unstable":false,"dur":"00:11","play":619,"playPct":5,"finTxt":"-","finBand":"n","bouTxt":"-","bouBand":"n","engTxt":"1.8%","engBand":"m","fansTxt":"0.0%","fansBand":"n","like":9,"cmt":2,"clt":0,"shr":0,"title":"回家过年啦#已经提前进入过年状态了"},{"i":17,"date":"2023-04-16","unstable":false,"dur":"01:48","play":13000,"playPct":100,"finTxt":"-","finBand":"n","bouTxt":"-","bouBand":"n","engTxt":"1.7%","engBand":"m","fansTxt":"0.0%","fansBand":"n","like":108,"cmt":62,"clt":35,"shr":13,"title":"26岁自考本科还有用吗，还来得及吗#自考 #自考本科 #学历提升 #vlog日常 #一日三餐人间烟火简单而美味"},{"i":18,"date":"2021-06-06","unstable":false,"dur":"00:02","play":0,"playPct":4,"finTxt":"-","finBand":"n","bouTxt":"-","bouBand":"n","engTxt":"-","engBand":"n","fansTxt":"-","fansBand":"n","like":0,"cmt":0,"clt":0,"shr":0,"title":"无作品描述"}],"details":[{"title":"宝宝睡觉之前总是想吃安抚奶嘴 你们家宝宝是不是也是一含就安静，拿出来就哭#原创作品真实生活分享计划 #安抚奶嘴该不该用 #新手妈妈带娃日常 #小月龄宝宝","meta":"2026-12-18 · 时长 00:18 · 发布约 2 小时前","chips":[{"k":"播放","v":4296},{"k":"赞","v":16},{"k":"评","v":20},{"k":"藏","v":1},{"k":"转","v":6},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"20.7%","bTxt":"13.6%","ratioTxt":"1.52×","band":"g"},{"label":"2 秒跳出","vTxt":"22.7%","bTxt":"32.3%","ratioTxt":"0.70×","band":"g"},{"label":"综合互动率","vTxt":"1.0%","bTxt":"1.8%","ratioTxt":"0.56×","band":"b"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"0.4%","bTxt":"1.4%","ratioTxt":"0.26×","band":"b"},{"label":"评论率","vTxt":"0.5%","bTxt":"0.4%","ratioTxt":"1.18×","band":"m"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.1%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":true,"diag":[{"level":"b","text":"互动偏弱：综合互动率 1.0%，低于自身中位 1.8% —— 内容「看完即走」，没留下互动信号。"}],"tips":["综合互动率整体偏低：这条「看完即走」—— 结尾留一个有立场的提问，或给一句可直接引用的结论，让人有理由点赞、评论、转发。"],"keep":["完播率显著高于自身中位 —— 这条的节奏 / 时长值得作为模板。"]},{"title":"三月龄宝宝早起在干嘛 #小月龄睡眠 #带娃日常 #人类幼崽","meta":"2026-12-17 · 时长 00:45 · 发布约 24 小时前","chips":[{"k":"播放","v":171},{"k":"赞","v":10},{"k":"评","v":2},{"k":"藏","v":1},{"k":"转","v":0},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"6.4%","bTxt":"13.6%","ratioTxt":"0.47×","band":"b"},{"label":"2 秒跳出","vTxt":"26.5%","bTxt":"32.3%","ratioTxt":"0.82×","band":"m"},{"label":"综合互动率","vTxt":"7.6%","bTxt":"1.8%","ratioTxt":"4.23×","band":"g"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"5.8%","bTxt":"1.4%","ratioTxt":"4.07×","band":"g"},{"label":"评论率","vTxt":"1.2%","bTxt":"0.4%","ratioTxt":"2.97×","band":"g"},{"label":"收藏率","vTxt":"0.6%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":true,"diag":[{"level":"b","text":"曝光偏低：播放 171，不足账号中位 594 的 80%，初始推荐量没跑起来。"},{"level":"b","text":"留存不足：完播率 6.4%，低于自身中位 13.6% —— 二级流量池的门槛没跨过去。"}],"tips":["时长 00:45 偏长（>15 秒）拖累了完播：砍到 ≤15 秒，或拆成系列，只保留一个核心信息点。"],"keep":["评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。"]},{"title":"你这个惹人的小宝贝 #抖音玩法合伙人计划 #创意文案玩法集","meta":"2026-12-17 · 时长 00:08 · 发布约 27 小时前","chips":[{"k":"播放","v":302},{"k":"赞","v":10},{"k":"评","v":0},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":1}],"rows":[{"label":"完播率","vTxt":"23.3%","bTxt":"13.6%","ratioTxt":"1.71×","band":"g"},{"label":"2 秒跳出","vTxt":"32.7%","bTxt":"32.3%","ratioTxt":"1.01×","band":"m"},{"label":"综合互动率","vTxt":"3.3%","bTxt":"1.8%","ratioTxt":"1.84×","band":"g"},{"label":"涨粉率","vTxt":"0.33%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"3.3%","bTxt":"1.4%","ratioTxt":"2.30×","band":"g"},{"label":"评论率","vTxt":"0.0%","bTxt":"0.4%","ratioTxt":"0.00×","band":"b"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":true,"diag":[{"level":"b","text":"曝光偏低：播放 302，不足账号中位 594 的 80%，初始推荐量没跑起来。"}],"tips":["播放低但钩子 / 留存不差 → 大概率卡在「封面 + 标题 + 发布时机」：封面主体更聚焦、标题前 10 字放关键词，并挑活跃时段（如 12:00、18:00~21:00）发布。","结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":["完播率显著高于自身中位 —— 这条的节奏 / 时长值得作为模板。"]},{"title":"天气冷啦在家闲逛#趴卧练习 #居家带娃日常","meta":"2026-12-17 · 时长 00:15 · 发布约 28 小时前","chips":[{"k":"播放","v":222},{"k":"赞","v":8},{"k":"评","v":3},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":1}],"rows":[{"label":"完播率","vTxt":"10.4%","bTxt":"13.6%","ratioTxt":"0.76×","band":"b"},{"label":"2 秒跳出","vTxt":"33.6%","bTxt":"32.3%","ratioTxt":"1.04×","band":"m"},{"label":"综合互动率","vTxt":"5.0%","bTxt":"1.8%","ratioTxt":"2.76×","band":"g"},{"label":"涨粉率","vTxt":"0.45%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"3.6%","bTxt":"1.4%","ratioTxt":"2.51×","band":"g"},{"label":"评论率","vTxt":"1.4%","bTxt":"0.4%","ratioTxt":"3.43×","band":"g"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":true,"diag":[{"level":"b","text":"曝光偏低：播放 222，不足账号中位 594 的 80%，初始推荐量没跑起来。"},{"level":"b","text":"留存不足：完播率 10.4%，低于自身中位 13.6% —— 二级流量池的门槛没跨过去。"}],"tips":["时长已 00:15（≤15 秒），问题多在信息密度与节奏：删掉与主信息无关的铺垫，让每一秒都在推进。"],"keep":["评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。"]},{"title":"慌啥子嘛慢慢来 #记录婴儿的软萌小模样 #奶fufu的小宝贝 #慌啥子慌","meta":"2026-12-16 · 时长 00:15 · 发布约 46 小时前","chips":[{"k":"播放","v":876},{"k":"赞","v":12},{"k":"评","v":6},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":1}],"rows":[{"label":"完播率","vTxt":"24.5%","bTxt":"13.6%","ratioTxt":"1.80×","band":"g"},{"label":"2 秒跳出","vTxt":"31.9%","bTxt":"32.3%","ratioTxt":"0.99×","band":"m"},{"label":"综合互动率","vTxt":"2.1%","bTxt":"1.8%","ratioTxt":"1.14×","band":"m"},{"label":"涨粉率","vTxt":"0.11%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"1.4%","bTxt":"1.4%","ratioTxt":"0.95×","band":"m"},{"label":"评论率","vTxt":"0.7%","bTxt":"0.4%","ratioTxt":"1.74×","band":"g"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":true,"diag":[{"level":"g","text":"各项率指标均不低于自身中位，属于账号内的较好作品。"}],"tips":["本条已无明显短板：保持这个形态，下一条只改一个变量做对照，验证哪一点最关键。"],"keep":["评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。","完播率显著高于自身中位 —— 这条的节奏 / 时长值得作为模板。"]},{"title":"医生说是鼻泪管堵塞了，让我去上级医院做检查#鼻泪管堵塞 #记录宝宝成长","meta":"2026-12-16 · 时长 00:05 · 发布约 48 小时前","chips":[{"k":"播放","v":9807},{"k":"赞","v":27},{"k":"评","v":51},{"k":"藏","v":4},{"k":"转","v":1},{"k":"吸粉","v":3}],"rows":[{"label":"完播率","vTxt":"40.0%","bTxt":"13.6%","ratioTxt":"2.94×","band":"g"},{"label":"2 秒跳出","vTxt":"22.5%","bTxt":"32.3%","ratioTxt":"0.70×","band":"g"},{"label":"综合互动率","vTxt":"0.8%","bTxt":"1.8%","ratioTxt":"0.47×","band":"b"},{"label":"涨粉率","vTxt":"0.03%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"0.3%","bTxt":"1.4%","ratioTxt":"0.19×","band":"b"},{"label":"评论率","vTxt":"0.5%","bTxt":"0.4%","ratioTxt":"1.32×","band":"g"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":true,"diag":[{"level":"b","text":"互动偏弱：综合互动率 0.8%，低于自身中位 1.8% —— 内容「看完即走」，没留下互动信号。"}],"tips":["综合互动率整体偏低：这条「看完即走」—— 结尾留一个有立场的提问，或给一句可直接引用的结论，让人有理由点赞、评论、转发。"],"keep":["评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。","完播率显著高于自身中位 —— 这条的节奏 / 时长值得作为模板。"]},{"title":"刚睡醒的宝宝#婴语交流 #爱笑的婴儿 #小月龄的可爱暴击 #","meta":"2026-12-15 · 时长 00:08 · 发布约 65 小时前","chips":[{"k":"播放","v":3471},{"k":"赞","v":51},{"k":"评","v":6},{"k":"藏","v":5},{"k":"转","v":1},{"k":"吸粉","v":4}],"rows":[{"label":"完播率","vTxt":"34.7%","bTxt":"13.6%","ratioTxt":"2.55×","band":"g"},{"label":"2 秒跳出","vTxt":"30.5%","bTxt":"32.3%","ratioTxt":"0.95×","band":"m"},{"label":"综合互动率","vTxt":"1.8%","bTxt":"1.8%","ratioTxt":"1.01×","band":"m"},{"label":"涨粉率","vTxt":"0.12%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"1.5%","bTxt":"1.4%","ratioTxt":"1.02×","band":"m"},{"label":"评论率","vTxt":"0.2%","bTxt":"0.4%","ratioTxt":"0.44×","band":"b"},{"label":"收藏率","vTxt":"0.1%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"g","text":"各项率指标均不低于自身中位，属于账号内的较好作品。"}],"tips":["结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":["完播率显著高于自身中位 —— 这条的节奏 / 时长值得作为模板。"]},{"title":"还是爸爸带娃睡得快#新手奶爸哄娃 #在爸爸怀里乖乖入睡的小宝贝 #宝宝日记","meta":"2026-11-24 · 时长 00:08 · 发布约 578 小时前","chips":[{"k":"播放","v":698},{"k":"赞","v":15},{"k":"评","v":5},{"k":"藏","v":0},{"k":"转","v":2},{"k":"吸粉","v":2}],"rows":[{"label":"完播率","vTxt":"23.8%","bTxt":"13.6%","ratioTxt":"1.75×","band":"g"},{"label":"2 秒跳出","vTxt":"31.3%","bTxt":"32.3%","ratioTxt":"0.97×","band":"m"},{"label":"综合互动率","vTxt":"3.2%","bTxt":"1.8%","ratioTxt":"1.75×","band":"g"},{"label":"涨粉率","vTxt":"0.29%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"2.1%","bTxt":"1.4%","ratioTxt":"1.49×","band":"g"},{"label":"评论率","vTxt":"0.7%","bTxt":"0.4%","ratioTxt":"1.82×","band":"g"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.3%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"g","text":"各项率指标均不低于自身中位，属于账号内的较好作品。"}],"tips":["本条已无明显短板：保持这个形态，下一条只改一个变量做对照，验证哪一点最关键。"],"keep":["评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。","完播率显著高于自身中位 —— 这条的节奏 / 时长值得作为模板。"]},{"title":"睡觉前的状态#软萌小婴儿 #人类幼崽 #睡觉的最高境界","meta":"2026-11-23 · 时长 00:12 · 发布约 599 小时前","chips":[{"k":"播放","v":411},{"k":"赞","v":23},{"k":"评","v":8},{"k":"藏","v":0},{"k":"转","v":2},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"14.9%","bTxt":"13.6%","ratioTxt":"1.09×","band":"m"},{"label":"2 秒跳出","vTxt":"43.7%","bTxt":"32.3%","ratioTxt":"1.35×","band":"b"},{"label":"综合互动率","vTxt":"8.0%","bTxt":"1.8%","ratioTxt":"4.47×","band":"g"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"5.6%","bTxt":"1.4%","ratioTxt":"3.89×","band":"g"},{"label":"评论率","vTxt":"1.9%","bTxt":"0.4%","ratioTxt":"4.94×","band":"g"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.5%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"曝光偏低：播放 411，不足账号中位 594 的 80%，初始推荐量没跑起来。"},{"level":"b","text":"开头流失严重：2 秒跳出 43.7%，超过自身中位 32.3% 的 1.25 倍 —— 多数人没看够 2 秒就划走。"}],"tips":["前 2 秒直接给结果 / 冲突 / 悬念，把最抓人的一帧剪到开头，配大字幕让静音也能看懂。"],"keep":["评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。"]},{"title":"一根绳子硬控宝宝半小时#小月龄宝宝晒太阳 #宝宝练新技能 #小月龄宝宝自己玩","meta":"2026-11-21 · 时长 00:20 · 发布约 647 小时前","chips":[{"k":"播放","v":330},{"k":"赞","v":12},{"k":"评","v":2},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"8.1%","bTxt":"13.6%","ratioTxt":"0.60×","band":"b"},{"label":"2 秒跳出","vTxt":"27.7%","bTxt":"32.3%","ratioTxt":"0.86×","band":"m"},{"label":"综合互动率","vTxt":"4.2%","bTxt":"1.8%","ratioTxt":"2.36×","band":"g"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"3.6%","bTxt":"1.4%","ratioTxt":"2.53×","band":"g"},{"label":"评论率","vTxt":"0.6%","bTxt":"0.4%","ratioTxt":"1.54×","band":"g"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"曝光偏低：播放 330，不足账号中位 594 的 80%，初始推荐量没跑起来。"},{"level":"b","text":"留存不足：完播率 8.1%，低于自身中位 13.6% —— 二级流量池的门槛没跨过去。"}],"tips":["时长 00:20 偏长（>15 秒）拖累了完播：砍到 ≤15 秒，或拆成系列，只保留一个核心信息点。"],"keep":["评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。"]},{"title":"无作品描述","meta":"2026-11-01 · 时长 00:08 · 发布约 1126 小时前","chips":[{"k":"播放","v":274},{"k":"赞","v":4},{"k":"评","v":0},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"14.8%","bTxt":"13.6%","ratioTxt":"1.08×","band":"m"},{"label":"2 秒跳出","vTxt":"52.9%","bTxt":"32.3%","ratioTxt":"1.64×","band":"b"},{"label":"综合互动率","vTxt":"1.5%","bTxt":"1.8%","ratioTxt":"0.81×","band":"m"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"1.5%","bTxt":"1.4%","ratioTxt":"1.02×","band":"m"},{"label":"评论率","vTxt":"0.0%","bTxt":"0.4%","ratioTxt":"0.00×","band":"b"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"曝光偏低：播放 274，不足账号中位 594 的 80%，初始推荐量没跑起来。"},{"level":"b","text":"开头流失严重：2 秒跳出 52.9%，超过自身中位 32.3% 的 1.25 倍 —— 多数人没看够 2 秒就划走。"}],"tips":["前 2 秒直接给结果 / 冲突 / 悬念，把最抓人的一帧剪到开头，配大字幕让静音也能看懂。","结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":[]},{"title":"打急眼了#switch游戏 #双人游戏 #羽毛球 #体感互动","meta":"2026-04-19 · 时长 00:42 · 发布约 5821 小时前","chips":[{"k":"播放","v":1356},{"k":"赞","v":9},{"k":"评","v":3},{"k":"藏","v":1},{"k":"转","v":14},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"8.4%","bTxt":"13.6%","ratioTxt":"0.62×","band":"b"},{"label":"2 秒跳出","vTxt":"30.9%","bTxt":"32.3%","ratioTxt":"0.96×","band":"m"},{"label":"综合互动率","vTxt":"2.0%","bTxt":"1.8%","ratioTxt":"1.11×","band":"m"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"0.7%","bTxt":"1.4%","ratioTxt":"0.46×","band":"b"},{"label":"评论率","vTxt":"0.2%","bTxt":"0.4%","ratioTxt":"0.56×","band":"b"},{"label":"收藏率","vTxt":"0.1%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"1.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"留存不足：完播率 8.4%，低于自身中位 13.6% —— 二级流量池的门槛没跨过去。"}],"tips":["时长 00:42 偏长（>15 秒）拖累了完播：砍到 ≤15 秒，或拆成系列，只保留一个核心信息点。","结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":[]},{"title":"美，大自然的调色盘#治愈系风景 #九寨沟风景","meta":"2025-11-02 · 时长 00:48 · 发布约 9855 小时前","chips":[{"k":"播放","v":594},{"k":"赞","v":5},{"k":"评","v":0},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":1}],"rows":[{"label":"完播率","vTxt":"1.5%","bTxt":"13.6%","ratioTxt":"0.11×","band":"b"},{"label":"2 秒跳出","vTxt":"59.5%","bTxt":"32.3%","ratioTxt":"1.84×","band":"b"},{"label":"综合互动率","vTxt":"0.8%","bTxt":"1.8%","ratioTxt":"0.47×","band":"b"},{"label":"涨粉率","vTxt":"0.17%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"0.8%","bTxt":"1.4%","ratioTxt":"0.59×","band":"b"},{"label":"评论率","vTxt":"0.0%","bTxt":"0.4%","ratioTxt":"0.00×","band":"b"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"开头流失严重：2 秒跳出 59.5%，超过自身中位 32.3% 的 1.25 倍 —— 多数人没看够 2 秒就划走。"},{"level":"b","text":"留存不足：完播率 1.5%，低于自身中位 13.6% —— 二级流量池的门槛没跨过去。"},{"level":"b","text":"互动偏弱：综合互动率 0.8%，低于自身中位 1.8% —— 内容「看完即走」，没留下互动信号。"}],"tips":["前 2 秒直接给结果 / 冲突 / 悬念，把最抓人的一帧剪到开头，配大字幕让静音也能看懂。","时长 00:48 偏长（>15 秒）拖累了完播：砍到 ≤15 秒，或拆成系列，只保留一个核心信息点。","结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":[]},{"title":"除夕快乐🎇#烟花 #除夕快乐","meta":"2025-01-28 · 时长 00:16 · 发布约 16526 小时前","chips":[{"k":"播放","v":211},{"k":"赞","v":3},{"k":"评","v":0},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"7.3%","bTxt":"13.6%","ratioTxt":"0.53×","band":"b"},{"label":"2 秒跳出","vTxt":"55.6%","bTxt":"32.3%","ratioTxt":"1.72×","band":"b"},{"label":"综合互动率","vTxt":"1.4%","bTxt":"1.8%","ratioTxt":"0.79×","band":"b"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"1.4%","bTxt":"1.4%","ratioTxt":"0.99×","band":"m"},{"label":"评论率","vTxt":"0.0%","bTxt":"0.4%","ratioTxt":"0.00×","band":"b"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"曝光偏低：播放 211，不足账号中位 594 的 80%，初始推荐量没跑起来。"},{"level":"b","text":"开头流失严重：2 秒跳出 55.6%，超过自身中位 32.3% 的 1.25 倍 —— 多数人没看够 2 秒就划走。"},{"level":"b","text":"留存不足：完播率 7.3%，低于自身中位 13.6% —— 二级流量池的门槛没跨过去。"},{"level":"b","text":"互动偏弱：综合互动率 1.4%，低于自身中位 1.8% —— 内容「看完即走」，没留下互动信号。"}],"tips":["前 2 秒直接给结果 / 冲突 / 悬念，把最抓人的一帧剪到开头，配大字幕让静音也能看懂。","时长 00:16 偏长（>15 秒）拖累了完播：砍到 ≤15 秒，或拆成系列，只保留一个核心信息点。","结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":[]},{"title":"#一起看海 #旅行碎片 #风和自由","meta":"2024-10-03 · 时长 00:08 · 发布约 19337 小时前","chips":[{"k":"播放","v":1784},{"k":"赞","v":12},{"k":"评","v":2},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":2}],"rows":[{"label":"完播率","vTxt":"12.4%","bTxt":"13.6%","ratioTxt":"0.92×","band":"m"},{"label":"2 秒跳出","vTxt":"49.6%","bTxt":"32.3%","ratioTxt":"1.53×","band":"b"},{"label":"综合互动率","vTxt":"0.8%","bTxt":"1.8%","ratioTxt":"0.44×","band":"b"},{"label":"涨粉率","vTxt":"0.11%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"0.7%","bTxt":"1.4%","ratioTxt":"0.47×","band":"b"},{"label":"评论率","vTxt":"0.1%","bTxt":"0.4%","ratioTxt":"0.28×","band":"b"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"开头流失严重：2 秒跳出 49.6%，超过自身中位 32.3% 的 1.25 倍 —— 多数人没看够 2 秒就划走。"},{"level":"b","text":"互动偏弱：综合互动率 0.8%，低于自身中位 1.8% —— 内容「看完即走」，没留下互动信号。"}],"tips":["前 2 秒直接给结果 / 冲突 / 悬念，把最抓人的一帧剪到开头，配大字幕让静音也能看懂。","结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":[]},{"title":"#保持热爱奔赴山海 #风和自由","meta":"2024-10-03 · 时长 00:18 · 发布约 19337 小时前","chips":[{"k":"播放","v":333},{"k":"赞","v":3},{"k":"评","v":0},{"k":"藏","v":1},{"k":"转","v":0},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"7.7%","bTxt":"13.6%","ratioTxt":"0.57×","band":"b"},{"label":"2 秒跳出","vTxt":"33.7%","bTxt":"32.3%","ratioTxt":"1.04×","band":"m"},{"label":"综合互动率","vTxt":"1.2%","bTxt":"1.8%","ratioTxt":"0.67×","band":"b"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"0.9%","bTxt":"1.4%","ratioTxt":"0.63×","band":"b"},{"label":"评论率","vTxt":"0.0%","bTxt":"0.4%","ratioTxt":"0.00×","band":"b"},{"label":"收藏率","vTxt":"0.3%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"曝光偏低：播放 333，不足账号中位 594 的 80%，初始推荐量没跑起来。"},{"level":"b","text":"留存不足：完播率 7.7%，低于自身中位 13.6% —— 二级流量池的门槛没跨过去。"},{"level":"b","text":"互动偏弱：综合互动率 1.2%，低于自身中位 1.8% —— 内容「看完即走」，没留下互动信号。"}],"tips":["时长 00:18 偏长（>15 秒）拖累了完播：砍到 ≤15 秒，或拆成系列，只保留一个核心信息点。","结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。"],"keep":[]},{"title":"回家过年啦#已经提前进入过年状态了","meta":"2024-02-04 · 时长 00:11 · 发布约 25149 小时前","chips":[{"k":"播放","v":619},{"k":"赞","v":9},{"k":"评","v":2},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"-","bTxt":"13.6%","ratioTxt":"-","band":"n"},{"label":"2 秒跳出","vTxt":"-","bTxt":"32.3%","ratioTxt":"-","band":"n"},{"label":"综合互动率","vTxt":"1.8%","bTxt":"1.8%","ratioTxt":"0.99×","band":"m"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"1.5%","bTxt":"1.4%","ratioTxt":"1.01×","band":"m"},{"label":"评论率","vTxt":"0.3%","bTxt":"0.4%","ratioTxt":"0.82×","band":"m"},{"label":"收藏率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"g","text":"各项率指标均不低于自身中位，属于账号内的较好作品。"}],"tips":["本条已无明显短板：保持这个形态，下一条只改一个变量做对照，验证哪一点最关键。"],"keep":[]},{"title":"26岁自考本科还有用吗，还来得及吗#自考 #自考本科 #学历提升 #vlog日常 #一日三餐人间烟火简单而美味","meta":"2023-04-16 · 时长 01:48 · 发布约 32199 小时前","chips":[{"k":"播放","v":13000},{"k":"赞","v":108},{"k":"评","v":62},{"k":"藏","v":35},{"k":"转","v":13},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"-","bTxt":"13.6%","ratioTxt":"-","band":"n"},{"label":"2 秒跳出","vTxt":"-","bTxt":"32.3%","ratioTxt":"-","band":"n"},{"label":"综合互动率","vTxt":"1.7%","bTxt":"1.8%","ratioTxt":"0.93×","band":"m"},{"label":"涨粉率","vTxt":"0.00%","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"0.8%","bTxt":"1.4%","ratioTxt":"0.58×","band":"b"},{"label":"评论率","vTxt":"0.5%","bTxt":"0.4%","ratioTxt":"1.21×","band":"m"},{"label":"收藏率","vTxt":"0.3%","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"0.1%","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"g","text":"各项率指标均不低于自身中位，属于账号内的较好作品。"}],"tips":["本条已无明显短板：保持这个形态，下一条只改一个变量做对照，验证哪一点最关键。"],"keep":[]},{"title":"无作品描述","meta":"2021-06-06 · 时长 00:02 · 发布约 48493 小时前","chips":[{"k":"播放","v":0},{"k":"赞","v":0},{"k":"评","v":0},{"k":"藏","v":0},{"k":"转","v":0},{"k":"吸粉","v":0}],"rows":[{"label":"完播率","vTxt":"-","bTxt":"13.6%","ratioTxt":"-","band":"n"},{"label":"2 秒跳出","vTxt":"-","bTxt":"32.3%","ratioTxt":"-","band":"n"},{"label":"综合互动率","vTxt":"-","bTxt":"1.8%","ratioTxt":"-","band":"n"},{"label":"涨粉率","vTxt":"-","bTxt":"0.00%","ratioTxt":"-","band":"n"},{"label":"点赞率","vTxt":"-","bTxt":"1.4%","ratioTxt":"-","band":"n"},{"label":"评论率","vTxt":"-","bTxt":"0.4%","ratioTxt":"-","band":"n"},{"label":"收藏率","vTxt":"-","bTxt":"0.0%","ratioTxt":"-","band":"n"},{"label":"分享率","vTxt":"-","bTxt":"0.0%","ratioTxt":"-","band":"n"}],"unstable":false,"diag":[{"level":"b","text":"曝光偏低：播放 0，不足账号中位 594 的 80%，初始推荐量没跑起来。"}],"tips":["播放低但钩子 / 留存不差 → 大概率卡在「封面 + 标题 + 发布时机」：封面主体更聚焦、标题前 10 字放关键词，并挑活跃时段（如 12:00、18:00~21:00）发布。"],"keep":[]}],"problems":[{"title":"问题一 · 完播率（留存层）","lines":["完播率中位 \u003cb class=\"b\">13.6%\u003c/b>，19 条中 \u003cb class=\"b\">10 条 &lt; 15%\u003c/b>，最低《美，大自然的调色盘#治愈系风》仅 \u003cb class=\"b\">1.5%\u003c/b>。","完播率是二级流量池的核心门槛，低于同赛道均值即停止推荐 —— 这是「推不出去」的第一主因。"]},{"title":"问题二 · 时长拖累","lines":["短作品（≤15 秒）完播中位 \u003cb class=\"g\">23.3%\u003c/b>，长作品（>15 秒）\u003cb class=\"b\">7.7%\u003c/b>。","若某条长作品 2 秒跳出不高但完播极低，说明\u003cb>问题出在中后段拖沓\u003c/b>，不是开头。"]},{"title":"问题三 · 开头钩子（2 秒跳出）","lines":["2 秒跳出中位 \u003cb>32.3%\u003c/b>，最高的是《美，大自然的调色盘#治愈系风》\u003cb class=\"b\">59.5%\u003c/b>，即一半以上的人没看够 2 秒就划走。","这类作品在初始池就流失 —— 直接对应\u003cb>「没人看」（曝光进不去）\u003c/b>。目标：压到 30% 以下。"]},{"title":"问题四 · 互动结构（扩散层）","lines":["评论/点赞＝\u003cb>0.51\u003c/b>，分享/点赞＝\u003cb>0.12\u003c/b>，收藏/点赞＝\u003cb>0.14\u003c/b>。","互动结构相对均衡。"]}],"topLabel":"最高播放《26岁自考本科还有用吗，》","topRows":[{"name":"综合互动率","vTxt":"1.7%","bTxt":"1.8%","ratioTxt":"0.93×"},{"name":"分享率","vTxt":"0.1%","bTxt":"0.0%","ratioTxt":"-"},{"name":"涨粉率","vTxt":"0.0%","bTxt":"0.0%","ratioTxt":"-"},{"name":"完播率","vTxt":"-","bTxt":"13.6%","ratioTxt":"-"}],"topHint":"该作品各率指标未显著高于中位，破圈更多来自推荐放大；下一支作品应主动补齐互动与转发要素。","actions":["\u003cb>把时长压到 8~15 秒。\u003c/b>超过 20 秒的内容拆分或砍掉中段废话；长作品完播撑不住等于「发废」。","\u003cb>前 2 秒给钩子。\u003c/b>结果前置 / 冲突 / 悬念 / 反差，目标把 2 秒跳出率压到 30% 以下。","\u003cb>选题往「能引发评论」走。\u003c/b>提问式、共鸣式、轻微争议式；目标是让评论率接近或超过自身中位。","\u003cb>给内容加「社交货币」。\u003c/b>有用、有趣、有情绪至少占一样，把分享率拉起来（分享是最强的破圈信号）。","\u003cb>给关注一个理由。\u003c/b>固定人设 / 持续价值，把涨粉率（关注转化）拉上去。"]};
+
+  if (!window.Vue || !window.ElementPlus) {
+    document.getElementById('app').removeAttribute('v-cloak');
+    document.getElementById('app').innerHTML = '<div style="max-width:720px;margin:60px auto;padding:20px 24px;background:#fff;border:1px solid #e5e6eb;border-radius:10px;font-family:-apple-system,\'PingFang SC\',sans-serif">' +
+      '<b>Vue / Element Plus 资源未加载成功</b><p style="color:#646a73;font-size:13px">本报告通过 CDN 引入 Vue 3 与 Element Plus，需要联网打开。请检查网络后刷新页面（数据已内嵌在页面里，无需重新抓取）。</p></div>';
+  } else {
+    var app = Vue.createApp({
+      data: function () {
+        return { report: REPORT, dialogVisible: false, active: null };
+      },
+      methods: {
+        openDetail: function (row) {
+          this.active = this.report.details[row.i] || null;
+          this.dialogVisible = true;
+        },
+        tagType: function (b) {
+          return b === 'g' ? 'success' : b === 'm' ? 'warning' : b === 'b' ? 'danger' : 'info';
+        },
+        pctColor: function (pct) {
+          return pct >= 80 ? '#67c23a' : pct >= 50 ? '#e6a23c' : '#f56c6c';
+        },
+      },
+    });
+    app.use(ElementPlus, { locale: window.ElementPlusLocaleZhCn });
+    app.mount('#app');
+  }
+</script>
 </body>
 </html>
