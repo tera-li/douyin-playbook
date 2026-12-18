@@ -9,7 +9,7 @@ creator-data/node_modules/
 
 # ---------- 生成的报告与分享包 ----------
 # 若希望把报告发布到 GitHub Pages，可删掉下面这行
-douyin-audit-report.html
+# douyin-audit-report.html
 .trae-html-share-packages/
 
 # ---------- 系统 / 编辑器 ----------

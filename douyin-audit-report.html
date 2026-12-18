@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音作品诊断报告</title>
+<style>
+  :root{--good:#67c23a;--mid:#e6a23c;--bad:#f56c6c;--ink:#1f2329;--sub:#646a73;--line:#e5e6eb;--bg:#f5f6f7;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;padding:28px 20px 60px;}
+  .wrap{max-width:1180px;margin:0 auto;}
+  h1{font-size:22px;margin:0 0 6px;}
+  h2{font-size:16px;margin:30px 0 12px;padding-left:10px;border-left:4px solid #3370ff;}
+  .meta{color:var(--sub);font-size:13px;margin-bottom:16px;}
+  .hint{color:var(--sub);font-size:12px;margin:6px 0 0;}
+  .lead{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:16px 0 8px;}
+  .lead ol{margin:6px 0 0 18px;padding:0;} .lead li{margin:6px 0;}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0;}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center;}
+  .kpi .v{font-size:22px;font-weight:700;letter-spacing:.5px;} .kpi .l{font-size:12px;color:var(--sub);margin-top:2px;}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12.5px;}
+  th,td{padding:8px 7px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;}
+  th{background:#fafbfc;color:var(--sub);font-weight:500;font-size:12px;}
+  td.title{text-align:left;max-width:220px;white-space:normal;color:#303133;}
+  tr:last-child td{border-bottom:none;}
+  .tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:600;}
+  .tag.g{background:#eef7e6;color:var(--good);} .tag.m{background:#fdf3e3;color:var(--mid);} .tag.b{background:#fdeaea;color:var(--bad);} .tag.n{background:#f0f1f3;color:var(--sub);}
+  .bar{position:relative;height:8px;background:#eef0f2;border-radius:4px;overflow:hidden;min-width:56px;}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0;}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;color:var(--sub);}
+  .chip b{color:var(--ink);margin-left:4px;}
+  .dot{cursor:help;margin-left:3px;}
+  .probs{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .prob{background:#fff;border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:14px 16px;}
+  .prob h3{margin:0 0 6px;font-size:14px;} .prob p{margin:4px 0;color:#4b5058;font-size:13px;}
+  .actions{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 20px 16px;} .actions li{margin:10px 0;}
+  .imps{display:grid;gap:12px;}
+  .imp{background:#fff;border:1px solid var(--line);border-left:4px solid #3370ff;border-radius:8px;padding:12px 16px;}
+  .imp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .imp-h h3{margin:0;font-size:14px;}
+  .pill{background:#3370ff;color:#fff;border-radius:9px;padding:1px 8px;font-size:11.5px;font-weight:600;}
+  .imp-tag{background:#eef2ff;color:#3370ff;border-radius:9px;padding:1px 8px;font-size:11.5px;}
+  .imp-line{margin:6px 0 0;font-size:13px;color:#4b5058;}
+  .imp-todo{margin:6px 0 0 18px;padding:0;font-size:13px;color:#4b5058;}
+  .imp-todo li{margin:3px 0;}
+  .hl{font-weight:700;} .g{color:var(--good);} .m{color:var(--mid);} .b{color:var(--bad);}
+  .foot{color:var(--sub);font-size:12px;margin-top:22px;text-align:center;}
+  @media print{body{background:#fff;padding:0;} .card,.kpi,table,.prob,.actions,.lead,.imp{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>抖音作品诊断报告</h1>
+  <div class="meta">样本：内容管理最新作品中，<b>19 条有效作品</b>（已排除：私密 / 审核中 等非公开作品）｜ 生成时间：2026/12/18 10:35:02</div>
+  <div class="hint">口径：所有结论均基于「率」（互动数 ÷ 播放量），分档以<b>本账号自身中位</b>为基准（绿=优于自身中位，橙=持平，红=明显偏低）；⏳ 表示发布不足 48 小时、数据仍在爬坡。</div>
+
+  <div class="lead">
+    <b>总结结论</b>
+    <ol>
+      <li>播放两极分化达 <span class="hl">约 22 倍</span>：最高 13000，播放中位数仅 593。不是没流量，而是大多数作品在二级流量池被掐断。</li>
+      <li>完播率中位 <span class="b">13.6%</span>，19 条中有 <span class="b">10 条低于 15%</span>；且短作品（≤15 秒）完播中位 23.1% 明显高于长作品（>15 秒）7.7%，<b>时长是完播的拖累</b>。</li>
+      <li>综合互动率中位 1.8%；结构上「评论/点赞＝0.48、分享/点赞＝0.11」。</li>
+      <li>最高播放《26岁自考本科还有用吗，还来》：各项率指标未明显高于账号中位，更像被推荐偶然放大，而非内容力驱动。</li>
+      <li class="b">样本仅 19 条，个别爆款会显著影响结论，建议随作品积累持续观察。</li>
+    </ol>
+  </div>
+
+  <h2>改进点（按优先级 · 每条只改一个变量）</h2>
+  <p class="hint">排序依据：各维度「距离参考值的差距」——越靠前差距越大、越该先改。参考值＝平台常见经验线（<b>非官方阈值</b>）与本账号自身绿区（中位 ×1.25）取严；每项都给了「现状 → 目标 → 做法」，可直接照做并回看效果。</p>
+  <div class="imps">
+    <div class="imp">
+      <div class="imp-h"><span class="pill">优先级 1</span><span class="imp-tag">时长</span><h3>压时长：短作品完播更稳</h3></div>
+      <p class="imp-line"><b>现状：</b>短作品（≤15 秒）完播中位 <b class="g">23.1%</b>，长作品（>15 秒）<b class="b">7.7%</b>，相差 15.4 个百分点。</p>
+      <p class="imp-line"><b>目标：</b>后续作品以 ≤15 秒为主（信息密度优先），只在确有纵深时做长</p>
+      <ul class="imp-todo"><li>超过 15 秒的内容拆成系列，或砍到只保留一个核心信息点。</li><li>若某条长作品 2 秒跳出不高、完播却很低，问题在中段：逐段自问「这段删掉会怎样」。</li></ul>
+    </div>
+    <div class="imp">
+      <div class="imp-h"><span class="pill">优先级 2</span><span class="imp-tag">留存层</span><h3>完播率：决定能否进入下一级流量池</h3></div>
+      <p class="imp-line"><b>现状：</b>完播率中位 <b class="b">13.6%</b>，19 条中 <b class="b">10 条低于 15%</b>，最低《美，大自然的调色盘#治愈系风》仅 1.5%。</p>
+      <p class="imp-line"><b>目标：</b>完播率中位 → ≥ 25%</p>
+      <ul class="imp-todo"><li>前 3 秒交代「这条能给你什么」，中段删掉与主信息无关的一切铺垫（中后段拖沓是完播流失的主因）。</li><li>结尾用一句收束或反转收住，不要信息没给完就戛然而止。</li><li>每条只测一个变量（时长 / 钩子 / 选题），用下一批作品验证中位是否被拉上去。</li></ul>
+    </div>
+    <div class="imp">
+      <div class="imp-h"><span class="pill">优先级 3</span><span class="imp-tag">开头</span><h3>前 2 秒：别让人「还没看就划走」</h3></div>
+      <p class="imp-line"><b>现状：</b>2 秒跳出中位 <b class="m">32.5%</b>，最高《美，大自然的调色盘#治愈系风》<b class="b">59.5%</b>。</p>
+      <p class="imp-line"><b>目标：</b>2 秒跳出中位 → ≤ 26%</p>
+      <ul class="imp-todo"><li>第 1 秒直接给结果 / 冲突 / 悬念 / 反常识，不要铺垫、不要片头 logo。</li><li>用大字幕把「痛点或结论」压在画面中央，静音也能看懂。</li><li>把最抓人的那一帧剪到开头，而不是按拍摄时间顺序铺陈。</li></ul>
+    </div>
+    <div class="imp">
+      <div class="imp-h"><span class="pill">优先级 4</span><span class="imp-tag">转化</span><h3>给「关注」一个明确的理由</h3></div>
+      <p class="imp-line"><b>现状：</b>涨粉率中位 <b>0.00%</b>；数据中心显示周期内粉丝净增 <b>18</b>。</p>
+      <p class="imp-line"><b>目标：</b>涨粉率 → ≥ 0.00%</p>
+      <ul class="imp-todo"><li>固定人设与更新承诺（如「每天一支宝宝睡眠实录」），让人知道关注后能得到什么。</li><li>同一主题做成系列，形成「追更」预期。</li><li>结尾引导关注要落到「下一步能得到什么」，而不是干喊「求关注」。</li></ul>
+    </div>
+    <div class="imp">
+      <div class="imp-h"><span class="pill">优先级 5</span><span class="imp-tag">节奏·样本</span><h3>稳定发布，先解决「样本太小」</h3></div>
+      <p class="imp-line"><b>现状：</b>本次可分析公开作品 <b>19 条</b>；样本不足 20 条，个别爆款会明显影响结论。</p>
+      <p class="imp-line"><b>目标：</b>每周 ≥ 3 条、连续 4 周，让「自身中位基准」稳定可比</p>
+      <ul class="imp-todo"><li>固定发布时段，保持账号活跃度。</li><li>长期私密的作品建议整理（清理或转公开），减少统计噪声。</li><li>每条只改一个变量，便于把效果归因到具体动作。</li></ul>
+    </div>
+    <div class="imp">
+      <div class="imp-h"><span class="pill">优先级 6</span><span class="imp-tag">封面·标题</span><h3>封面与标题：决定「点不点」</h3></div>
+      <p class="imp-line"><b>现状：</b>数据中心（周期内）：封面点击率 <b>15.33%</b>，平均播放时长 <b>7.65s</b>，5 秒完播率 <b>42.73%</b>。</p>
+      <p class="imp-line"><b>目标：</b>让封面点击率环比上升（在数据中心对比上一周期即可）</p>
+      <ul class="imp-todo"><li>封面主体（人脸 / 宝宝表情）占比 > 50%，配一句大字标题，避免信息过载。</li><li>标题前 10 字露出关键词与利益点，便于平台做文本匹配分发。</li><li>同一支内容换封面 / 标题做 A/B，观察点击率变化。</li></ul>
+    </div></div>
+  <p class="hint">当前相对达标、暂不列为改进点：互动·评论、互动·分享、互动·收藏。</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v b">13.6%</div><div class="l">完播率中位</div></div>
+    <div class="kpi"><div class="v m">1.8%</div><div class="l">综合互动率中位</div></div>
+    <div class="kpi"><div class="v">0.0%</div><div class="l">涨粉率中位</div></div>
+    <div class="kpi"><div class="v">593</div><div class="l">播放中位数</div></div>
+    <div class="kpi"><div class="v m">32.5%</div><div class="l">2秒跳出中位</div></div>
+  </div>
+  <p class="hint">合计：19 条吸粉 15、分享 35（绝对量仅作参考，判断优劣请以上表「率」为准）。</p>
+
+  <h2>账号整体表现 vs 同类作者（平台口径）</h2>
+  <p class="hint">统计周期：2026-12-11 至 2026-12-17（获取权限后次日起生产数据，每日12点更新）。本板块为平台「周期聚合」数据，与下方「逐条作品」口径不同，用于判断账号在同类创作者中的位置。</p>
+  <table>
+    <thead><tr><th>指标</th><th>本账号</th><th>同类作者对比</th><th>百分位</th></tr></thead>
+    <tbody><tr>
+      <td>播放量</td><td><b>1.49万</b></td>
+      <td><span class="tag g">超过 100% 同类作者</span></td>
+      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:100%;background:#67c23a"></i></span></td></tr><tr>
+      <td>互动率</td><td><b>1.4%</b></td>
+      <td><span class="tag g">超过 97% 同类作者</span></td>
+      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:97%;background:#67c23a"></i></span></td></tr><tr>
+      <td>完播率</td><td><b>35.5%</b></td>
+      <td><span class="tag g">超过 88% 同类作者</span></td>
+      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:88%;background:#67c23a"></i></span></td></tr><tr>
+      <td>作品数</td><td><b>6</b></td>
+      <td><span class="tag g">超过 95% 同类作者</span></td>
+      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:95%;background:#67c23a"></i></span></td></tr><tr>
+      <td>粉丝净增</td><td><b>18</b></td>
+      <td><span class="tag g">超过 98% 同类作者</span></td>
+      <td><span class="bar" style="display:inline-block;width:140px"><i style="width:98%;background:#67c23a"></i></span></td></tr></tbody>
+  </table>
+  <p style="margin:12px 0 4px"><b>作品数据（周期内）</b></p><div class="chips"><span class="chip">总播放量<b>1.49万</b></span><span class="chip">总点赞量<b>125</b></span><span class="chip">总分享量<b>2</b></span><span class="chip">总评论量<b>71</b></span><span class="chip">5秒完播率<b>42.73%</b></span><span class="chip">2秒跳出率<b>26.81%</b></span><span class="chip">封面点击率<b>15.33%</b></span><span class="chip">平均播放时长<b>7.65s</b></span></div>
+  <p style="margin:12px 0 4px"><b>粉丝数据（周期内）</b></p><div class="chips"><span class="chip">总粉丝量<b>72</b></span><span class="chip">粉丝净增<b>18</b></span><span class="chip">吸粉量<b>21</b></span><span class="chip">脱粉量<b>3</b></span><span class="chip">回访粉丝量<b>14</b></span></div>
+  <p class="hint">您的视频播放量为1.49万，高于99.53%的同类创作者</p>
+
+  <h2>逐条作品诊断（最新在前）</h2>
+  <table>
+    <thead><tr><th>发布日期</th><th>时长</th><th>播放</th><th>完播率</th><th>2秒跳出</th><th>互动率</th><th>涨粉率</th><th>赞</th><th>评</th><th>藏</th><th>转</th><th>作品</th></tr></thead>
+    <tbody><tr>
+    <td>2026-12-18<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:18</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:12%;background:#3370ff"></i></span><b>1593</b></div></td>
+    <td><span class="tag g">20.8%</span></td>
+    <td><span class="tag g">25.8%</span></td>
+    <td><span class="tag b">1.2%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>10</td><td>6</td><td>1</td><td>2</td>
+    <td class="title" title="宝宝睡觉之前总是想吃安抚奶嘴 你们家宝宝是不是也是一含就安静，拿出来就哭#原创作品真实生活分享计划 #安抚奶嘴该不该用 #新手妈妈带娃日常 #小月龄宝宝">宝宝睡觉之前总是想吃安抚奶嘴 你们家宝宝是不是也是一含就安静，拿出来就哭#原创作品真实生活分享计划 #安抚奶嘴该不该用 #新手妈妈带娃日常 #小月龄宝宝</td></tr><tr>
+    <td>2026-12-17<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:45</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>168</b></div></td>
+    <td><span class="tag b">6.6%</span></td>
+    <td><span class="tag m">26.7%</span></td>
+    <td><span class="tag g">7.7%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>10</td><td>2</td><td>1</td><td>0</td>
+    <td class="title" title="三月龄宝宝早起在干嘛 #小月龄睡眠 #带娃日常 #人类幼崽">三月龄宝宝早起在干嘛 #小月龄睡眠 #带娃日常 #人类幼崽</td></tr><tr>
+    <td>2026-12-17<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:08</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>301</b></div></td>
+    <td><span class="tag g">23.1%</span></td>
+    <td><span class="tag m">33.0%</span></td>
+    <td><span class="tag g">3.3%</span></td>
+    <td><span class="tag n">0.3%</span></td>
+    <td>10</td><td>0</td><td>0</td><td>0</td>
+    <td class="title" title="你这个惹人的小宝贝 #抖音玩法合伙人计划 #创意文案玩法集">你这个惹人的小宝贝 #抖音玩法合伙人计划 #创意文案玩法集</td></tr><tr>
+    <td>2026-12-17<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:15</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>220</b></div></td>
+    <td><span class="tag b">10.4%</span></td>
+    <td><span class="tag m">33.5%</span></td>
+    <td><span class="tag g">5.0%</span></td>
+    <td><span class="tag n">0.5%</span></td>
+    <td>8</td><td>3</td><td>0</td><td>0</td>
+    <td class="title" title="天气冷啦在家闲逛#趴卧练习 #居家带娃日常">天气冷啦在家闲逛#趴卧练习 #居家带娃日常</td></tr><tr>
+    <td>2026-12-16<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:15</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:7%;background:#3370ff"></i></span><b>876</b></div></td>
+    <td><span class="tag g">24.5%</span></td>
+    <td><span class="tag m">32.0%</span></td>
+    <td><span class="tag m">2.1%</span></td>
+    <td><span class="tag n">0.1%</span></td>
+    <td>12</td><td>6</td><td>0</td><td>0</td>
+    <td class="title" title="慌啥子嘛慢慢来 #记录婴儿的软萌小模样 #奶fufu的小宝贝 #慌啥子慌">慌啥子嘛慢慢来 #记录婴儿的软萌小模样 #奶fufu的小宝贝 #慌啥子慌</td></tr><tr>
+    <td>2026-12-16<span class="dot" title="发布不足 48 小时，数据仍在爬坡，暂不宜下定论">⏳</span></td><td>00:05</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:75%;background:#3370ff"></i></span><b>9800</b></div></td>
+    <td><span class="tag g">40.0%</span></td>
+    <td><span class="tag g">22.4%</span></td>
+    <td><span class="tag b">0.8%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>27</td><td>51</td><td>4</td><td>1</td>
+    <td class="title" title="医生说是鼻泪管堵塞了，让我去上级医院做检查#鼻泪管堵塞 #记录宝宝成长">医生说是鼻泪管堵塞了，让我去上级医院做检查#鼻泪管堵塞 #记录宝宝成长</td></tr><tr>
+    <td>2026-12-15</td><td>00:08</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:27%;background:#3370ff"></i></span><b>3458</b></div></td>
+    <td><span class="tag g">34.7%</span></td>
+    <td><span class="tag m">30.5%</span></td>
+    <td><span class="tag m">1.8%</span></td>
+    <td><span class="tag n">0.1%</span></td>
+    <td>51</td><td>6</td><td>5</td><td>1</td>
+    <td class="title" title="刚睡醒的宝宝#婴语交流 #爱笑的婴儿 #小月龄的可爱暴击 #">刚睡醒的宝宝#婴语交流 #爱笑的婴儿 #小月龄的可爱暴击 #</td></tr><tr>
+    <td>2026-11-24</td><td>00:08</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:5%;background:#3370ff"></i></span><b>697</b></div></td>
+    <td><span class="tag g">23.8%</span></td>
+    <td><span class="tag m">31.3%</span></td>
+    <td><span class="tag g">3.2%</span></td>
+    <td><span class="tag n">0.3%</span></td>
+    <td>15</td><td>5</td><td>0</td><td>2</td>
+    <td class="title" title="还是爸爸带娃睡得快#新手奶爸哄娃 #在爸爸怀里乖乖入睡的小宝贝 #宝宝日记">还是爸爸带娃睡得快#新手奶爸哄娃 #在爸爸怀里乖乖入睡的小宝贝 #宝宝日记</td></tr><tr>
+    <td>2026-11-23</td><td>00:12</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>410</b></div></td>
+    <td><span class="tag m">14.9%</span></td>
+    <td><span class="tag b">43.7%</span></td>
+    <td><span class="tag g">8.0%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>23</td><td>8</td><td>0</td><td>2</td>
+    <td class="title" title="睡觉前的状态#软萌小婴儿 #人类幼崽 #睡觉的最高境界">睡觉前的状态#软萌小婴儿 #人类幼崽 #睡觉的最高境界</td></tr><tr>
+    <td>2026-11-21</td><td>00:20</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>329</b></div></td>
+    <td><span class="tag b">8.1%</span></td>
+    <td><span class="tag m">27.7%</span></td>
+    <td><span class="tag g">4.3%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>12</td><td>2</td><td>0</td><td>0</td>
+    <td class="title" title="一根绳子硬控宝宝半小时#小月龄宝宝晒太阳 #宝宝练新技能 #小月龄宝宝自己玩">一根绳子硬控宝宝半小时#小月龄宝宝晒太阳 #宝宝练新技能 #小月龄宝宝自己玩</td></tr><tr>
+    <td>2026-11-01</td><td>00:08</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>273</b></div></td>
+    <td><span class="tag m">14.8%</span></td>
+    <td><span class="tag b">52.9%</span></td>
+    <td><span class="tag m">1.5%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>4</td><td>0</td><td>0</td><td>0</td>
+    <td class="title" title="无作品描述">无作品描述</td></tr><tr>
+    <td>2026-04-19</td><td>00:42</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:10%;background:#3370ff"></i></span><b>1355</b></div></td>
+    <td><span class="tag b">8.4%</span></td>
+    <td><span class="tag m">30.9%</span></td>
+    <td><span class="tag m">2.0%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>9</td><td>3</td><td>1</td><td>14</td>
+    <td class="title" title="打急眼了#switch游戏 #双人游戏 #羽毛球 #体感互动">打急眼了#switch游戏 #双人游戏 #羽毛球 #体感互动</td></tr><tr>
+    <td>2025-11-02</td><td>00:48</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:5%;background:#3370ff"></i></span><b>593</b></div></td>
+    <td><span class="tag b">1.5%</span></td>
+    <td><span class="tag b">59.5%</span></td>
+    <td><span class="tag b">0.8%</span></td>
+    <td><span class="tag n">0.2%</span></td>
+    <td>5</td><td>0</td><td>0</td><td>0</td>
+    <td class="title" title="美，大自然的调色盘#治愈系风景 #九寨沟风景">美，大自然的调色盘#治愈系风景 #九寨沟风景</td></tr><tr>
+    <td>2025-01-28</td><td>00:16</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>210</b></div></td>
+    <td><span class="tag b">7.3%</span></td>
+    <td><span class="tag b">55.6%</span></td>
+    <td><span class="tag b">1.4%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>3</td><td>0</td><td>0</td><td>0</td>
+    <td class="title" title="除夕快乐🎇#烟花 #除夕快乐">除夕快乐🎇#烟花 #除夕快乐</td></tr><tr>
+    <td>2024-10-03</td><td>00:08</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:14%;background:#3370ff"></i></span><b>1784</b></div></td>
+    <td><span class="tag m">12.4%</span></td>
+    <td><span class="tag b">49.6%</span></td>
+    <td><span class="tag b">0.8%</span></td>
+    <td><span class="tag n">0.1%</span></td>
+    <td>12</td><td>2</td><td>0</td><td>0</td>
+    <td class="title" title="#一起看海 #旅行碎片 #风和自由">#一起看海 #旅行碎片 #风和自由</td></tr><tr>
+    <td>2024-10-03</td><td>00:18</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>333</b></div></td>
+    <td><span class="tag b">7.7%</span></td>
+    <td><span class="tag m">33.7%</span></td>
+    <td><span class="tag b">1.2%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>3</td><td>0</td><td>1</td><td>0</td>
+    <td class="title" title="#保持热爱奔赴山海 #风和自由">#保持热爱奔赴山海 #风和自由</td></tr><tr>
+    <td>2024-02-04</td><td>00:11</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:5%;background:#3370ff"></i></span><b>619</b></div></td>
+    <td><span class="tag n">-</span></td>
+    <td><span class="tag n">-</span></td>
+    <td><span class="tag m">1.8%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>9</td><td>2</td><td>0</td><td>0</td>
+    <td class="title" title="回家过年啦#已经提前进入过年状态了">回家过年啦#已经提前进入过年状态了</td></tr><tr>
+    <td>2023-04-16</td><td>01:48</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:100%;background:#3370ff"></i></span><b>13000</b></div></td>
+    <td><span class="tag n">-</span></td>
+    <td><span class="tag n">-</span></td>
+    <td><span class="tag m">1.7%</span></td>
+    <td><span class="tag n">0.0%</span></td>
+    <td>108</td><td>62</td><td>35</td><td>13</td>
+    <td class="title" title="26岁自考本科还有用吗，还来得及吗#自考 #自考本科 #学历提升 #vlog日常 #一日三餐人间烟火简单而美味">26岁自考本科还有用吗，还来得及吗#自考 #自考本科 #学历提升 #vlog日常 #一日三餐人间烟火简单而美味</td></tr><tr>
+    <td>2021-06-06</td><td>00:02</td>
+    <td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+      <span class="bar" style="width:56px"><i style="width:4%;background:#3370ff"></i></span><b>0</b></div></td>
+    <td><span class="tag n">-</span></td>
+    <td><span class="tag n">-</span></td>
+    <td><span class="tag n">-</span></td>
+    <td><span class="tag n">-</span></td>
+    <td>0</td><td>0</td><td>0</td><td>0</td>
+    <td class="title" title="无作品描述">无作品描述</td></tr></tbody>
+  </table>
+
+  <h2>四大问题定位</h2>
+  <div class="probs">
+    <div class="prob"><h3>问题一 · 完播率（留存层）</h3>
+      <p>完播率中位 <b class="b">13.6%</b>，19 条中 <b class="b">10 条 &lt; 15%</b>，最低《美，大自然的调色盘#治愈系风》仅 <b class="b">1.5%</b>。</p>
+      <p>完播率是二级流量池的核心门槛，低于同赛道均值即停止推荐 —— 这是「推不出去」的第一主因。</p></div>
+    <div class="prob"><h3>问题二 · 时长拖累</h3>
+      <p>短作品（≤15 秒）完播中位 <b class="g">23.1%</b>，长作品（>15 秒）<b class="b">7.7%</b>。</p>
+      <p>若某条长作品 2 秒跳出不高但完播极低，说明<b>问题出在中后段拖沓</b>，不是开头。</p></div>
+    <div class="prob"><h3>问题三 · 开头钩子（2 秒跳出）</h3>
+      <p>2 秒跳出中位 <b>32.5%</b>，最高的是《美，大自然的调色盘#治愈系风》<b class="b">59.5%</b>，即一半以上的人没看够 2 秒就划走。</p>
+      <p>这类作品在初始池就流失 —— 直接对应<b>「没人看」（曝光进不去）</b>。目标：压到 30% 以下。</p></div>
+    <div class="prob"><h3>问题四 · 互动结构（扩散层）</h3>
+      <p>评论/点赞＝<b>0.48</b>，分享/点赞＝<b>0.11</b>，收藏/点赞＝<b>0.15</b>。</p>
+      <p>互动结构相对均衡。</p></div>
+  </div>
+
+  <h2>爆款拆解：它凭什么破圈</h2>
+  <table>
+    <thead><tr><th>指标</th><th>最高播放《26岁自考本科还有用吗，》</th><th>账号中位</th><th>倍数</th></tr></thead>
+    <tbody>
+      <tr><td>综合互动率</td><td><b>1.7%</b></td><td>1.8%</td><td>0.93×</td></tr><tr><td>分享率</td><td><b>0.1%</b></td><td>0.0%</td><td>-</td></tr><tr><td>涨粉率</td><td><b>0.0%</b></td><td>0.0%</td><td>-</td></tr><tr><td>完播率</td><td><b>-</b></td><td>13.6%</td><td>-</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">该作品各率指标未显著高于中位，破圈更多来自推荐放大；下一支作品应主动补齐互动与转发要素。</p>
+
+  <h2>行动清单（每条只改一个变量）</h2>
+  <div class="actions"><ol>
+    <li><b>把时长压到 8~15 秒。</b>超过 20 秒的内容拆分或砍掉中段废话；长作品完播撑不住等于「发废」。</li>
+    <li><b>前 2 秒给钩子。</b>结果前置 / 冲突 / 悬念 / 反差，目标把 2 秒跳出率压到 30% 以下。</li>
+    <li><b>选题往「能引发评论」走。</b>提问式、共鸣式、轻微争议式；目标是让评论率接近或超过自身中位。</li>
+    <li><b>给内容加「社交货币」。</b>有用、有趣、有情绪至少占一样，把分享率拉起来（分享是最强的破圈信号）。</li>
+    <li><b>给关注一个理由。</b>固定人设 / 持续价值，把涨粉率（关注转化）拉上去。</li>
+  </ol></div>
+
+  <div class="foot">数据来源：抖音创作者中心 · 内容管理列表｜指标为抓取快照，作品仍在上量时数值会变动；分档基准为账号自身，非平台官方阈值</div>
+</div>
+</body>
+</html>
