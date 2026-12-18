@@ -158,10 +158,9 @@ open douyin-audit-report.html
 把 2026 年抖音的算法机制、权重排序、流量池晋级、内容实操、投流直播、合规红线、赛道商业与官方信号，整理成一份可直接翻阅的单页手册。
 
 ### 在线查看
+1. 2026 抖音流量规则如何让大量正常用户刷到你的视频？https://tera-li.github.io/douyin-playbook/douyin-2026-traffic-playbook.html
 
-https://tera-li.github.io/douyin-playbook/douyin-2026-traffic-playbook.html
-
-https://tera-li.github.io/douyin-playbook/douyin-audit-report.html
+2. 抖音作品诊断报告 https://tera-li.github.io/douyin-playbook/douyin-audit-report.html
 
 ### 内容结构
 
