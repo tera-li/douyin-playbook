@@ -1,5 +1,11 @@
 // 读取 dump/works_valid.json，按真实平台口径渲染 HTML 诊断报告到项目根目录
-// 分析口径：全部使用「率」而不是绝对数；分档以账号自身中位为基准（不用拍脑袋阈值）；中位数抗离群
+// 报告目标：提高「播放量」。所有总结、改进点、诊断都围绕「怎么让播放更高」组织
+// 增长模型：播放量 = 算法给的曝光 × 留存/互动表现。要涨播放，按这个顺序修：
+//          进池（账号健康）→ 留住（前 3 秒）→ 晋级（整体完播）→ 扩量信号（收藏）→ 增量口（搜索）→ 节奏
+// 分析依据：项目内《2026 抖音流量规则手册》——前 3 秒跳出 >40% 进低流量池；整体完播 ≥40% 才进下一级池；
+//          收藏率是最关键的扩量信号（≥5% 有扶持、≥10% 进精品池，驱动慢推流 / 长效加热）；搜索（看后搜）为增量口
+// 分析口径：全部使用「率」而不是绝对数；判定一律对照固定标准线（来自《2026 流量规则手册》），不用账号自身中位；
+//          点赞 / 评论 / 分享 / 涨粉等无固定标准的指标仅展示数值、不下结论
 // 前端：Vue 3 + Element Plus（CDN 引入，运行时渲染）；数据由本脚本在 Node 端算好后注入页面
 const fs = require('fs');
 const path = require('path');
@@ -17,15 +23,49 @@ function durToSec(s) { const m = s && String(s).match(/^(\d+):(\d+)$/); return m
 function median(a) { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 function pct(a, b) { return b > 0 ? (a / b) * 100 : null; }
 function fmt(v, unit = '', d = 1) { return (v == null || v === '' || isNaN(v)) ? '-' : v.toFixed(d) + unit; }
-// 以账号自身中位为基准的相对分档；higherBetter=true 表示越大越好
-function band(v, base, higherBetter) {
-  if (v == null || isNaN(v) || !base) return 'n';
-  const r = v / base;
-  if (higherBetter) return r >= 1.25 ? 'g' : r >= 0.8 ? 'm' : 'b';
-  return r <= 0.8 ? 'g' : r <= 1.25 ? 'm' : 'b';
+// 判定一律对照固定标准线（不使用账号自身中位）：g=达标、m=接近、b=明显未达、n=无标准
+function bandHi(v, line) { // 越高越好（如完播率、收藏率）：≥标准线达标
+  if (v == null || isNaN(v) || !line) return 'n';
+  return v >= line ? 'g' : v >= line * 0.8 ? 'm' : 'b';
+}
+function bandLo(v, line) { // 越低越好（如 2 秒跳出率）：≤标准线达标
+  if (v == null || isNaN(v) || !line) return 'n';
+  return v <= line ? 'g' : v <= line * 1.25 ? 'm' : 'b';
 }
 // 分档 → Element Plus el-tag 的 type
 function tagType(b) { return b === 'g' ? 'success' : b === 'm' ? 'warning' : b === 'b' ? 'danger' : 'info'; }
+// 一行「指标 vs 固定标准线」的展示数据：有标准线才判定，无标准线只列数值
+function stdRow(label, v, line, higher, d = 2) {
+  const b = line == null ? 'n' : (higher ? bandHi(v, line) : bandLo(v, line));
+  return {
+    label, name: label,
+    vTxt: fmt(v, '%', d),
+    lineTxt: line == null ? '无标准（仅参考）' : (higher ? '≥ ' : '≤ ') + fmt(line, '%', d),
+    band: b,
+    bandTxt: b === 'g' ? '达标' : b === 'm' ? '接近' : b === 'b' ? '未达' : '参考',
+  };
+}
+
+// ---------- 2026 抖音流量规则（依据项目内《2026 抖音流量规则手册》）----------
+// 只保留与「提高播放量」直接相关、报告实际会用到的阈值
+const RULE = {
+  finPass: 40,      // 整体完播晋级线：≥40% 才有机会进下一级流量池
+  openPass: 40,     // 前 3 秒跳出率 >40% 可能被打入低流量池（本报告以「2 秒跳出率」近似，口径更严）
+  cltHealthy: 5,    // 收藏率 ≥5%：有明显流量扶持
+  cltPremium: 10,   // 收藏率 ≥10%：有机会进精品池 / 长效加热
+  slowDays: 7,      // 7 天慢推流：考核期内数据波动属正常，首日差≠凉
+  // 流量池递进（按播放量分档诊断 + 动作）
+  pools: [
+    { min: 0, max: 200, name: '初始池以下', diag: '疑似账号/违规问题，或选题与赛道不匹配、钩子无效', act: '自查账号与违规；直接换下一个选题，别反复改同一条。' },
+    { min: 200, max: 500, name: '初始 / 冷启动池', diag: '卡在初始流量池：大概率前 3 秒流失严重 + 结尾无互动引导', act: '保留视频（别删），复盘钩子 / 封面标题，下条优化同款结构。' },
+    { min: 500, max: 2000, name: '次级流量池', diag: '数据正常但不够爆发', act: '追热点或优化选题。' },
+    { min: 2000, max: 10000, name: '更大推荐池', diag: '账号被认可', act: '规模化复制同类内容。' },
+    { min: 10000, max: 100000, name: '爆款池', diag: '进入更大范围推荐', act: '持续输出，等爆款。' },
+    { min: 100000, max: Infinity, name: '爆款池+', diag: '爆款出现', act: '立刻复盘为什么爆，快速复制核心变量。' },
+  ],
+};
+function poolOf(play) { return RULE.pools.find((p) => play >= p.min && play < p.max) || RULE.pools[RULE.pools.length - 1]; }
+function poolRange(p) { return p.max === Infinity ? p.min + '+' : p.min + '–' + p.max; }
 
 if (!fs.existsSync(DUMP)) { console.error('未找到数据文件：' + DUMP + '\n请先运行 fetch.js 抓取数据。'); process.exit(1); }
 const raw = JSON.parse(fs.readFileSync(DUMP, 'utf8'));
@@ -48,28 +88,11 @@ const works = raw.map((w) => {
 });
 
 const pickR = (k) => works.map((w) => w[k]).filter((v) => v != null);
-const base = { // 账号自身基准 = 各项中位数
-  fin: median(pickR('fin')), bou: median(pickR('bou')), eng: median(pickR('eng')),
-  fansRate: median(pickR('fansRate')), likeRate: median(pickR('likeRate')),
-  cmtRate: median(pickR('cmtRate')), shrRate: median(pickR('shrRate')), cltRate: median(pickR('cltRate')),
-};
-
-const sumL = works.reduce((a, w) => a + w.like, 0), sumC = works.reduce((a, w) => a + w.cmt, 0);
-const sumS = works.reduce((a, w) => a + w.shr, 0), sumK = works.reduce((a, w) => a + w.clt, 0);
-const cmtPerLike = sumL ? sumC / sumL : null;  // 评论/点赞
-const shrPerLike = sumL ? sumS / sumL : null;  // 分享/点赞
-const cltPerLike = sumL ? sumK / sumL : null;  // 收藏/点赞
-
-// 短作品 vs 长作品完播（≤15 秒为短）
-const shortFin = median(works.filter((w) => w.secs != null && w.secs <= 15).map((w) => w.fin).filter((v) => v != null));
-const longFin = median(works.filter((w) => w.secs != null && w.secs > 15).map((w) => w.fin).filter((v) => v != null));
 
 const plays = works.map((w) => w.play).sort((a, b) => a - b);
 const kpi = {
   n: works.length,
-  finMed: base.fin, engMed: base.eng, fansRateMed: base.fansRate,
-  playMed: Math.round(median(plays)), bouMed: base.bou,
-  lowFin: pickR('fin').filter((v) => v < 15).length,
+  playMed: Math.round(median(plays)),
   totalFans: works.reduce((a, w) => a + w.fans, 0),
   totalShr: works.reduce((a, w) => a + w.shr, 0),
 };
@@ -83,16 +106,17 @@ const now = new Date().toLocaleString('zh-CN', { hour12: false });
 const excludeDesc = (cfg.excludeFlags && cfg.excludeFlags.length ? cfg.excludeFlags.join(' / ') + ' 等非公开作品' : '非公开作品')
   + (cfg.minPlay > 0 ? `、播放量低于 ${cfg.minPlay} 的作品` : '');
 
-// 爆款破圈信号：相对账号中位 ≥1.5 倍的「率」指标（比“评论>点赞”更可靠）
-const signals = [
-  ['分享率', top.shrRate, base.shrRate], ['涨粉率', top.fansRate, base.fansRate], ['综合互动率', top.eng, base.eng],
-].filter(([, v, b]) => v != null && b > 0 && v >= b * 1.5).map(([k]) => k);
+// 达标条数：按固定标准线统计（替代旧的「账号自身中位」口径）
+const finPassN = pickR('fin').filter((v) => v >= RULE.finPass).length;       // 整体完播 ≥40%
+const bouPassN = pickR('bou').filter((v) => v <= RULE.openPass).length;      // 2 秒跳出 ≤40%
+const healthyN = pickR('cltRate').filter((v) => v >= RULE.cltHealthy).length; // 收藏率 ≥5%
+const premiumN = pickR('cltRate').filter((v) => v >= RULE.cltPremium).length; // 收藏率 ≥10%
 
-// 互动结构短板判定
-const strShort = [];
-if (cmtPerLike != null && cmtPerLike < 0.15) strShort.push('评论');
-if (shrPerLike != null && shrPerLike < 0.06) strShort.push('分享');
-if (cltPerLike != null && cltPerLike < 0.1) strShort.push('收藏');
+// 最高播放作品「达标」的标准项 —— 它凭什么能拿到更多播放
+const topPass = [];
+if (top.cltRate != null && top.cltRate >= RULE.cltHealthy) topPass.push('收藏率');
+if (top.fin != null && top.fin >= RULE.finPass) topPass.push('整体完播');
+if (top.bou != null && top.bou <= RULE.openPass) topPass.push('前 3 秒跳出');
 
 // ---------- 逐条表格数据 ----------
 const maxPlay = Math.max(...works.map((w) => w.play), 1);
@@ -103,10 +127,11 @@ const rows = works.map((w, i) => ({
   dur: w.dur,
   play: w.play,
   playPct: Math.max(4, Math.round((w.play / maxPlay) * 100)),
-  finTxt: fmt(w.fin, '%'), finBand: band(w.fin, base.fin, true),
-  bouTxt: fmt(w.bou, '%'), bouBand: band(w.bou, base.bou, false),
-  engTxt: fmt(w.eng, '%'), engBand: band(w.eng, base.eng, true),
-  fansTxt: fmt(w.fansRate, '%'), fansBand: band(w.fansRate, base.fansRate, true),
+  cltRateTxt: fmt(w.cltRate, '%', 2), cltRateBand: bandHi(w.cltRate, RULE.cltHealthy),
+  finTxt: fmt(w.fin, '%'), finBand: bandHi(w.fin, RULE.finPass),
+  bouTxt: fmt(w.bou, '%'), bouBand: bandLo(w.bou, RULE.openPass),
+  engTxt: fmt(w.eng, '%'), engBand: 'n',      // 无固定标准，仅展示
+  fansTxt: fmt(w.fansRate, '%'), fansBand: 'n',
   like: w.like, cmt: w.cmt, clt: w.clt, shr: w.shr,
   title: w.t,
 }));
@@ -134,296 +159,298 @@ if (fs.existsSync(insightsPath)) {
   } catch (e) { console.error('[提示] insights.json 解析失败，已跳过该板块：' + e.message); }
 }
 
-// ---------- 改进点：把结论转成「可执行 + 可量化」的动作，按与参考值的差距自动排序 ----------
-// 参考值 = 平台常见经验线（非官方阈值）；目标统一收敛到「本账号自身绿区（中位 ×1.25）」
-const REF = { fin: 25, bou: 30, cmtPerLike: 0.15, shrPerLike: 0.06, cltPerLike: 0.1 };
-const gapUp = (v, ref) => (v == null ? 1 : Math.max(0, 1 - v / ref) * 100);      // 越大越差（越高越好型）
-const gapDown = (v, ref) => (v == null ? 0 : Math.max(0, v / ref - 1) * 100);    // 越大越差（越低越好型）
-const upGoal = (v, d = 1) => (v == null ? null : Math.round(v * 1.25 * 10 ** d) / 10 ** d);
+// ---------- 改进点：全部围绕「提高播放量」，按对播放的影响排序 ----------
+// 播放量 = 算法给的曝光 × 留存 / 互动表现。要涨播放，按这个顺序修：
+// 进池（账号健康）→ 留住（前 3 秒）→ 晋级（整体完播）→ 扩量信号（收藏）→ 增量口（搜索）→ 节奏
+// 判定与排序都对照固定标准线；点赞 / 评论 / 分享 / 涨粉等无固定标准的指标不作结论
+const cntOf = (k) => pickR(k).length;
+// 未达标准线的占比(%)：既作改进点的排序依据，也直观反映缺口大小
+const unmetRate = (k, passN) => (cntOf(k) ? Math.round(((cntOf(k) - passN) / cntOf(k)) * 100) : 0);
+const lowPoolN = works.filter((w) => w.play < 500).length;   // 卡在初始池（<500 播放）的条数
+const deadPoolN = works.filter((w) => w.play < 200).length;  // 连初始池都没进（<200 播放）的条数
+const withTagN = works.filter((w) => /#/.test(w.t)).length;  // 带话题标签（利于搜索）的条数
 const imps = [];
 
-// 1) 留存层：完播率（卡二级流量池的核心）
+// ⓪ 进池：账号健康（仅当存在 <200 播放的作品时）
+if (deadPoolN > 0) imps.push({
+  prio: 100, score: 95,
+  tag: '进池 · 账号健康',
+  title: `先解决「进不了池」的作品（${deadPoolN} 条 < 200 播放）`,
+  now: `${kpi.n} 条中有 <b class="b">${deadPoolN} 条播放 &lt; 200</b>，连初始池都没进。这通常不是内容问题，而是账号 / 违规 / 选题与赛道不匹配。`,
+  goal: '先把这些作品的原因查清，再谈提升播放',
+  todos: [
+    '自查账号状态与违规记录（内容管理页的标记、系统通知），确认没有被限流。',
+    '检查敏感词 / 绝对化用语 / 未标注的 AI 生成内容；改完重发或直接换选题。',
+    '这类作品别反复改同一条，直接换下一个选题更省时间。',
+  ],
+});
+
+// ① 留住：前 3 秒决定播放能不能从初始池放大（标准线：2 秒跳出 ≤40%）
+imps.push({
+  prio: 95,
+  score: unmetRate('bou', bouPassN) + (worstBou.bou != null ? Math.max(0, worstBou.bou - RULE.openPass) / 2 : 0),
+  tag: '前 3 秒 · 进池留存',
+  title: '前 3 秒：决定播放能不能从初始池放大',
+  now: `${kpi.n} 条中仅 <b class="b">${bouPassN} 条</b>的 2 秒跳出达标（≤${RULE.openPass}%）${worstBou.bou != null ? `；最高《${esc(worstBou.t.slice(0, 14))}》<b class="b">${fmt(worstBou.bou, '%')}</b>` : ''}；另有 <b class="b">${lowPoolN} 条</b>播放 &lt; 500（卡在初始池）。规则：前 3 秒跳出 >${RULE.openPass}% 会被判低质量、不再加推 —— 播放就停在小几百。`,
+  goal: `2 秒跳出 → ≤ ${RULE.openPass}%（越接近 0，初始池晋级越快，播放越容易翻倍）`,
+  todos: [
+    '第 1 秒直接给结果 / 冲突 / 悬念，砍掉片头与铺垫 —— 这是播放能不能放大的第一道闸。',
+    '大字幕把痛点或结论压在画面中央，静音也能看懂。',
+    '拿一条旧作品换开头做 A/B，对比 2 秒跳出与 24 小时播放的变化。',
+  ],
+});
+
+// ② 晋级：整体完播是进下一级流量池的门槛（标准线：≥40%）
+imps.push({
+  prio: 90,
+  score: unmetRate('fin', finPassN) + (worstFin.fin != null ? Math.max(0, RULE.finPass - worstFin.fin) / 2 : 0),
+  tag: '整体完播 · 晋级门槛',
+  title: `整体完播：不过 ${RULE.finPass}% 就到不了下一级流量池`,
+  now: `${kpi.n} 条中仅 <b class="b">${finPassN} 条</b>整体完播达标（≥${RULE.finPass}%）${worstFin.fin != null ? `；最低《${esc(worstFin.t.slice(0, 14))}》仅 <b class="b">${fmt(worstFin.fin, '%')}</b>` : ''}。完播卡在门槛以下，播放就被锁在几百到几千，进不了下一级流量池。`,
+  goal: `整体完播 → ≥ ${RULE.finPass}%（达标条数越多，播放越容易晋级）`,
+  todos: [
+    '中段删掉与主信息无关的铺垫；结尾用一句话收束，别信息没给完就断。',
+    '超过 20 秒的内容拆成系列，或砍到只保留一个核心信息点。',
+    '每条只改一个变量（时长 / 钩子），看下一批作品的达标条数有没有增加。',
+  ],
+});
+
+// ③ 扩量信号：收藏率（驱动慢推流 → 长尾播放；标准线：≥5% 有扶持、≥10% 进精品池）
+imps.push({
+  prio: 85, score: 70,
+  tag: '收藏率 · 扩量信号',
+  title: '收藏率：拿扩量信号，让播放有长尾',
+  now: `${kpi.n} 条中收藏率达健康线（≥${RULE.cltHealthy}%）的仅 <b class="b">${healthyN} 条</b>、达精品线（≥${RULE.cltPremium}%）的 <b class="b">${premiumN} 条</b>。收藏是最关键的扩量信号，收藏高的作品会被系统持续加热（慢推流），播放能一路涨上去。`,
+  goal: `收藏率 → 普遍 ≥ ${RULE.cltHealthy}%（≥ ${RULE.cltPremium}% 有机会进精品池、吃长效加热）`,
+  todos: [
+    '把内容做成「可存档回看」的干货：清单 / 步骤 / 避坑 / 攻略汇总。',
+    '结尾提示收藏要落到具体价值（「这几个参数先收藏，下次照着做」），而不是干喊。',
+    '提高教程 / 知识型选题占比，这类内容收藏率高，播放长尾更长。',
+  ],
+});
+
+// ⑥ 增量口：搜索布局，吃推荐之外的增量播放
 {
-  const target = Math.max(REF.fin, upGoal(base.fin) || REF.fin);
   imps.push({
-    score: gapUp(base.fin, REF.fin),
-    tag: '留存层',
-    title: '完播率：决定能否进入下一级流量池',
-    now: `完播率中位 <b class="b">${fmt(base.fin, '%')}</b>，${kpi.n} 条中 <b class="b">${kpi.lowFin} 条低于 15%</b>${worstFin.fin != null ? `，最低《${esc(worstFin.t.slice(0, 14))}》仅 ${fmt(worstFin.fin, '%')}` : ''}。`,
-    goal: `完播率中位 → ≥ ${target}%`,
+    prio: 60, score: 45,
+    tag: '搜索布局 · 增量口',
+    title: '搜索关键词布局：吃推荐之外的增量播放',
+    now: `${kpi.n} 条中有 <b>${withTagN} 条</b>带话题标签。搜索（看后搜）是 2026 最大的增量入口 —— 这部分播放不靠推荐，靠用户主动搜，等于给同一条作品叠加第二条播放来源。`,
+    goal: '每条至少覆盖 1 个「用户会主动搜」的关键词（疑问式 / 对比式 / 场景式）',
     todos: [
-      '前 3 秒交代「这条能给你什么」，中段删掉与主信息无关的一切铺垫（中后段拖沓是完播流失的主因）。',
-      '结尾用一句收束或反转收住，不要信息没给完就戛然而止。',
-      '每条只测一个变量（时长 / 钩子 / 选题），用下一批作品验证中位是否被拉上去。',
+      '标题前 10 字放核心关键词与利益点；话题标签贴合搜索词而非泛词。',
+      '画面文字 + 口播同步出现关键词，强化平台对内容的「文本匹配」。',
+      '给出结论后留一个「为什么 / 怎么做」的钩子，引导用户去搜（看后搜）。',
     ],
   });
 }
 
-// 2) 时长：仅当短作品完播明显更好时才作为改进点
-if (shortFin != null && longFin != null) {
-  const gain = shortFin - longFin;
-  imps.push({
-    score: gain > 0 && shortFin > 0 ? Math.max(0, 1 - longFin / shortFin) * 100 : 0,
-    tag: '时长',
-    title: '压时长：短作品完播更稳',
-    now: `短作品（≤15 秒）完播中位 <b class="${shortFin >= longFin ? 'g' : 'm'}">${fmt(shortFin, '%')}</b>，长作品（>15 秒）<b class="${shortFin >= longFin ? 'b' : 'g'}">${fmt(longFin, '%')}</b>，相差 ${fmt(Math.abs(gain), ' 个百分点')}。`,
-    goal: gain > 0 ? '后续作品以 ≤15 秒为主（信息密度优先），只在确有纵深时做长' : '维持现有节奏，长作品完播不吃亏',
-    todos: gain > 0
-      ? ['超过 15 秒的内容拆成系列，或砍到只保留一个核心信息点。', '若某条长作品 2 秒跳出不高、完播却很低，问题在中段：逐段自问「这段删掉会怎样」。']
-      : ['长作品完播不差，可继续做深度内容；同时保留一批 ≤15 秒作品用于快速测试钩子。'],
-  });
-}
-
-// 3) 开头钩子：2 秒跳出率
-{
-  const target = Math.min(REF.bou, base.bou ? Math.round(base.bou * 0.8 * 10) / 10 : REF.bou);
-  imps.push({
-    score: gapDown(base.bou, REF.bou) + (worstBou.bou != null ? Math.max(0, worstBou.bou - 40) / 2 : 0),
-    tag: '开头',
-    title: '前 2 秒：别让人「还没看就划走」',
-    now: `2 秒跳出中位 <b class="m">${fmt(base.bou, '%')}</b>${worstBou.bou != null ? `，最高《${esc(worstBou.t.slice(0, 14))}》<b class="b">${fmt(worstBou.bou, '%')}</b>` : ''}。`,
-    goal: `2 秒跳出中位 → ≤ ${target}%`,
-    todos: [
-      '第 1 秒直接给结果 / 冲突 / 悬念 / 反常识，不要铺垫、不要片头 logo。',
-      '用大字幕把「痛点或结论」压在画面中央，静音也能看懂。',
-      '把最抓人的那一帧剪到开头，而不是按拍摄时间顺序铺陈。',
-    ],
-  });
-}
-
-// 4) 互动结构 · 评论
-if (cmtPerLike != null) {
-  const low = cmtPerLike < REF.cmtPerLike;
-  imps.push({
-    score: gapUp(cmtPerLike, REF.cmtPerLike),
-    tag: '互动·评论',
-    title: '选题往「能引发评论」走',
-    now: `评论/点赞＝<b class="${low ? 'b' : 'g'}">${cmtPerLike.toFixed(2)}</b>（健康线 ${REF.cmtPerLike}）。`,
-    goal: low ? `评论/点赞 → ≥ ${REF.cmtPerLike}` : '已达标，维持',
-    todos: low
-      ? ['结尾抛一个「有立场」的问题，而不是没门槛的「你觉得呢」。', '留一个可被纠正 / 可被共鸣的细节，让人有话可说。', '及时回复前几条评论，评论会二次滚动。']
-      : ['评论结构健康：继续沿用「提问式 + 共鸣细节」的选题方式。'],
-  });
-}
-
-// 5) 互动结构 · 分享
-if (shrPerLike != null) {
-  const low = shrPerLike < REF.shrPerLike;
-  imps.push({
-    score: gapUp(shrPerLike, REF.shrPerLike),
-    tag: '互动·分享',
-    title: '加「社交货币」：让作品值得被转发',
-    now: `分享/点赞＝<b class="${low ? 'b' : 'g'}">${shrPerLike.toFixed(2)}</b>（健康线 ${REF.shrPerLike}）。`,
-    goal: low ? `分享/点赞 → ≥ ${REF.shrPerLike}（分享是最强的破圈信号）` : '已达标，维持',
-    todos: low
-      ? ['让内容「有用 / 有趣 / 有情绪 / 有身份认同」至少占一样。', '给一个可被转发的「理由」：一句话总结、一张图、一个清单。', '把「值得被 @ 的人」放进文案，制造转发动机。']
-      : ['分享结构健康：优先复制这类内容形态。'],
-  });
-}
-
-// 6) 互动结构 · 收藏
-if (cltPerLike != null) {
-  const low = cltPerLike < REF.cltPerLike;
-  imps.push({
-    score: gapUp(cltPerLike, REF.cltPerLike),
-    tag: '互动·收藏',
-    title: '给出「值得收藏」的干货密度',
-    now: `收藏/点赞＝<b class="${low ? 'b' : 'g'}">${cltPerLike.toFixed(2)}</b>（健康线 ${REF.cltPerLike}）。`,
-    goal: low ? `收藏/点赞 → ≥ ${REF.cltPerLike}` : '已达标，维持',
-    todos: low
-      ? ['把可复用的信息（步骤、清单、参数）集中整理成一条，别散落在流水账里。', '结尾提示「先收藏再看」要落到具体价值，而不是干喊。']
-      : ['收藏结构健康：继续做「可复用」的干货型内容。'],
-  });
-}
-
-// 7) 转化层：涨粉（关注转化）
-{
-  const netFans = ins && ins.fans ? ins.fans['粉丝净增'] : null;
-  const target = upGoal(base.fansRate, 2);
-  imps.push({
-    score: 12,
-    tag: '转化',
-    title: '给「关注」一个明确的理由',
-    now: `涨粉率中位 <b>${fmt(base.fansRate, '%', 2)}</b>${netFans ? `；数据中心显示周期内粉丝净增 <b>${esc(netFans)}</b>` : ''}。`,
-    goal: target != null ? `涨粉率 → ≥ ${fmt(target, '%', 2)}` : '建立稳定的关注转化',
-    todos: [
-      '固定人设与更新承诺（如「每天一支宝宝睡眠实录」），让人知道关注后能得到什么。',
-      '同一主题做成系列，形成「追更」预期。',
-      '结尾引导关注要落到「下一步能得到什么」，而不是干喊「求关注」。',
-    ],
-  });
-}
-
-// 8) 封面 / 标题（点击率，来自数据中心）
+// ⑦ 封面 / 标题（数据中心有点击率类数据时才列为改进点）—— 决定「曝光 → 播放」
 {
   const c = (ins && ins.content) || {};
   const cover = c['封面点击率'], avgd = c['平均播放时长'], f5 = c['5秒完播率'];
   if (cover || avgd || f5) {
     imps.push({
-      score: 8,
-      tag: '封面·标题',
-      title: '封面与标题：决定「点不点」',
-      now: `数据中心（周期内）：封面点击率 <b>${esc(cover || '-')}</b>，平均播放时长 <b>${esc(avgd || '-')}</b>${f5 ? `，5 秒完播率 <b>${esc(f5)}</b>` : ''}。`,
+      prio: 55, score: 8,
+      tag: '封面·标题 · 点击率',
+      title: '封面与标题：决定曝光能不能变成播放',
+      now: `数据中心（周期内）：封面点击率 <b>${esc(cover || '-')}</b>，平均播放时长 <b>${esc(avgd || '-')}</b>${f5 ? `，5 秒完播率 <b>${esc(f5)}</b>` : ''}。同样的曝光，点击率越高播放越多。`,
       goal: '让封面点击率环比上升（在数据中心对比上一周期即可）',
       todos: [
         '封面主体（人脸 / 宝宝表情）占比 > 50%，配一句大字标题，避免信息过载。',
-        '标题前 10 字露出关键词与利益点，便于平台做文本匹配分发。',
-        '同一支内容换封面 / 标题做 A/B，观察点击率变化。',
+        '标题前 10 字露出关键词与利益点。',
+        '同一支内容换封面 / 标题做 A/B，观察点击率与播放变化。',
       ],
     });
   }
 }
 
-// 9) 节奏 / 样本
+// ⑧ 节奏：隔天 1 条，让每条吃到更多推荐，总播放更高
 {
   const dts = works.map((w) => parseDate(w.publishedAt)).filter(Boolean).sort((a, b) => b - a);
   const gaps = [];
   for (let i = 1; i < dts.length; i++) gaps.push((dts[i - 1] - dts[i]) / 86400000);
   const gapMed = gaps.length ? median(gaps) : null;
   imps.push({
+    prio: 40,
     score: smallSample ? 10 : 3,
-    tag: '节奏·样本',
-    title: '稳定发布，先解决「样本太小」',
-    now: `本次可分析公开作品 <b>${kpi.n} 条</b>${gapMed != null ? `，相邻两条发布间隔中位约 <b>${gapMed.toFixed(1)} 天</b>` : ''}${smallSample ? '；样本不足 20 条，个别爆款会明显影响结论' : ''}。`,
-    goal: '每周 ≥ 3 条、连续 4 周，让「自身中位基准」稳定可比',
+    tag: '发布节奏',
+    title: '隔天 1 条：让每条吃到更多推荐，总播放更高',
+    now: `本次可分析公开作品 <b>${kpi.n} 条</b>${gapMed != null ? `，相邻两条发布间隔中位约 <b>${gapMed.toFixed(1)} 天</b>` : ''}${smallSample ? '；样本不足 20 条，个别爆款会明显影响结论' : ''}。每天硬更会互相抢推荐，单条播放被摊薄。`,
+    goal: '隔天 1 条（每周 3–4 条），每条有两天吃慢推流，总播放更高',
     todos: [
-      '固定发布时段，保持账号活跃度。',
-      '长期私密的作品建议整理（清理或转公开），减少统计噪声。',
-      '每条只改一个变量，便于把效果归因到具体动作。',
+      '隔天 1 条：不被上一条抢流量，单条与总播放都更高。',
+      '新号避开晚 8 点（与大号抢流量），选午 12 点或晚 10 点（追粘性 / 收藏）。',
+      '每条只改一个变量，便于归因：是哪一点把播放拉起来了。',
     ],
   });
 }
 
-imps.sort((a, b) => b.score - a.score);
+// 排序：按对播放的影响（prio），同级再看与参考值的差距（score）
+imps.sort((a, b) => (b.prio || 0) - (a.prio || 0) || b.score - a.score);
 const activeImps = imps.filter((x) => x.score >= 1).map((it, i) => ({ ...it, priority: i + 1 }));
 const okTags = imps.filter((x) => x.score < 1).map((x) => x.tag);
 
 // ---------- 逐条作品的针对性分析（点击表格行弹窗查看）----------
-const playMedVal = median(plays) || 0;
+// 口径：一切围绕「本条播放为什么上不去」——先判它卡在哪一池，再按「进池 → 留住 → 晋级 → 扩量 → 曝光」的顺序找原因
+// 判定一律对照固定标准线（《2026 流量规则手册》）；点赞 / 评论 / 分享 / 涨粉等无固定标准的指标仅列数值、不下结论
 const details = works.map((w) => {
   const diag = [], tips = [], keep = [];
   const short = w.secs != null && w.secs <= 15;
-  const lowPlay = playMedVal > 0 && w.play < playMedVal * 0.8;
-  const badOpen = w.bou != null && base.bou > 0 && w.bou > base.bou * 1.25;
-  const badFin = w.fin != null && base.fin > 0 && w.fin < base.fin * 0.8;
-  const badEng = w.eng != null && base.eng > 0 && w.eng < base.eng * 0.8;
-  const badFans = w.fansRate != null && base.fansRate > 0 && w.fansRate < base.fansRate * 0.8;
-  const lowCmt = w.cmtRate != null && base.cmtRate > 0 && w.cmtRate < base.cmtRate * 0.8;
-  const lowShr = w.shrRate != null && base.shrRate > 0 && w.shrRate < base.shrRate * 0.8;
-  const lowClt = w.cltRate != null && base.cltRate > 0 && w.cltRate < base.cltRate * 0.8;
+  const pool = poolOf(w.play);
+  const lowPlay = w.play < 500; // 卡在初始池（固定标准线）
+  const hiClt = w.cltRate != null && w.cltRate >= RULE.cltHealthy;
+  const premiumClt = w.cltRate != null && w.cltRate >= RULE.cltPremium;
 
-  // 诊断结论（按「曝光 → 开头 → 留存 → 互动 → 转化」漏斗逐层判断）
-  if (lowPlay) diag.push({ level: 'b', text: `曝光偏低：播放 ${w.play}，不足账号中位 ${Math.round(playMedVal)} 的 80%，初始推荐量没跑起来。` });
-  if (badOpen) diag.push({ level: 'b', text: `开头流失严重：2 秒跳出 ${fmt(w.bou, '%')}，超过自身中位 ${fmt(base.bou, '%')} 的 1.25 倍 —— 多数人没看够 2 秒就划走。` });
-  if (badFin) diag.push({ level: 'b', text: `留存不足：完播率 ${fmt(w.fin, '%')}，低于自身中位 ${fmt(base.fin, '%')} —— 二级流量池的门槛没跨过去。` });
-  if (badEng) diag.push({ level: 'b', text: `互动偏弱：综合互动率 ${fmt(w.eng, '%')}，低于自身中位 ${fmt(base.eng, '%')} —— 内容「看完即走」，没留下互动信号。` });
-  if (badFans) diag.push({ level: 'b', text: `转化不足：涨粉率 ${fmt(w.fansRate, '%', 2)}，低于自身中位 ${fmt(base.fansRate, '%', 2)} —— 有播放但没沉淀成粉丝。` });
-  if (!diag.length && !lowPlay) diag.push({ level: 'g', text: '各项率指标均不低于自身中位，属于账号内的较好作品。' });
+  // ① 先判流量池（按播放量分档）——本条播放卡在哪一池，对应动作
+  const poolLevel = w.play < 500 ? 'b' : w.play < 2000 ? 'm' : 'g';
+  diag.push({ level: poolLevel, text: `本条播放 ${w.play}，落在「${pool.name}」（${poolRange(pool)}）—— ${pool.diag}。对应动作：${pool.act}` });
 
-  if (w.shrRate != null && base.shrRate > 0 && w.shrRate >= base.shrRate * 1.25) keep.push('分享率显著高于自身中位 —— 这类选题 / 表达具备转发价值，值得复制。');
-  if (w.cmtRate != null && base.cmtRate > 0 && w.cmtRate >= base.cmtRate * 1.25) keep.push('评论率显著高于自身中位 —— 内容能引发讨论，保留这种「可被回应」的选题。');
-  if (w.fin != null && base.fin > 0 && w.fin >= base.fin * 1.25) keep.push('完播率显著高于自身中位 —— 这条的节奏 / 时长值得作为模板。');
+  // ② 扩量信号 · 收藏率（标准线：≥5% 健康 / ≥10% 精品）
+  if (premiumClt) diag.push({ level: 'g', text: `收藏率 ${fmt(w.cltRate, '%', 2)}，已过精品线 ${RULE.cltPremium}% —— 扩量信号极强，系统会持续加热，这条播放有长尾。` });
+  else if (hiClt) diag.push({ level: 'g', text: `收藏率 ${fmt(w.cltRate, '%', 2)}，已过健康线 ${RULE.cltHealthy}% —— 扩量信号到位，系统会为这条追加曝光。` });
+  else if (w.cltRate != null) diag.push({ level: 'b', text: `收藏率 ${fmt(w.cltRate, '%', 2)}，未达健康线 ${RULE.cltHealthy}% —— 收藏低＝扩量信号弱，系统不会追加曝光，播放容易停在当前池。` });
 
-  // 针对性改进点
-  if (lowPlay && !badOpen && !badFin) tips.push('播放低但钩子 / 留存不差 → 大概率卡在「封面 + 标题 + 发布时机」：封面主体更聚焦、标题前 10 字放关键词，并挑活跃时段（如 12:00、18:00~21:00）发布。');
-  if (badOpen) tips.push('前 2 秒直接给结果 / 冲突 / 悬念，把最抓人的一帧剪到开头，配大字幕让静音也能看懂。');
-  if (badFin) tips.push(short
-    ? `时长已 ${w.dur}（≤15 秒），问题多在信息密度与节奏：删掉与主信息无关的铺垫，让每一秒都在推进。`
-    : `时长 ${w.dur} 偏长（>15 秒）拖累了完播：砍到 ≤15 秒，或拆成系列，只保留一个核心信息点。`);
-  if (lowCmt) tips.push('结尾抛一个「有立场」的问题（而不是「你觉得呢」），并留一个可被纠正 / 共鸣的细节，把评论带起来。');
-  if (lowShr) tips.push('给内容加「社交货币」：有用 / 有趣 / 有情绪 / 有身份认同至少占一样，让人有理由转发。');
-  if (lowClt) tips.push('把可复用的信息（步骤 / 清单 / 参数）集中整理成一条，提升收藏价值。');
-  if (badEng && !lowCmt && !lowShr && !lowClt) tips.push('综合互动率整体偏低：这条「看完即走」—— 结尾留一个有立场的提问，或给一句可直接引用的结论，让人有理由点赞、评论、转发。');
-  if (badFans) tips.push('结尾给「关注」一个具体理由：固定人设与更新承诺，或把内容做成可追更的系列。');
-  if (!tips.length) tips.push('本条已无明显短板：保持这个形态，下一条只改一个变量做对照，验证哪一点最关键。');
+  // ③ 留住（前 3 秒）+ 晋级（整体完播）：对照固定标准线
+  if (w.bou != null) {
+    if (w.bou > RULE.openPass) diag.push({ level: 'b', text: `前 3 秒跳出 ${fmt(w.bou, '%')}（以 2 秒跳出近似），超过安全线 ${RULE.openPass}% —— 开头没留住人，初始池就大量流失，播放放不大。` });
+    else diag.push({ level: 'g', text: `2 秒跳出 ${fmt(w.bou, '%')}，在安全线 ${RULE.openPass}% 以内 —— 开头留得住人，利于播放从初始池放大。` });
+  }
+  if (w.fin != null) {
+    if (w.fin < RULE.finPass) diag.push({ level: 'b', text: `整体完播 ${fmt(w.fin, '%')}，未过晋级线 ${RULE.finPass}% —— 跨不过这道门槛，播放进不了下一级流量池。` });
+    else diag.push({ level: 'g', text: `整体完播 ${fmt(w.fin, '%')}，已过晋级线 ${RULE.finPass}% —— 这条能进下一级流量池。` });
+  }
 
-  const mRow = (label, v, b, higher, d = 1) => {
-    const r = v != null && b > 0 ? v / b : null;
-    return { label, vTxt: fmt(v, '%', d), bTxt: fmt(b, '%', d), ratioTxt: r == null ? '-' : r.toFixed(2) + '×', band: band(v, b, higher) };
+  // ④ 其余指标无固定标准线，仅列数值供参考，不下结论
+  diag.push({ level: 'n', text: `其余指标（综合互动率 ${fmt(w.eng, '%')}、涨粉率 ${fmt(w.fansRate, '%', 2)}、点赞率 ${fmt(w.likeRate, '%', 2)}、评论率 ${fmt(w.cmtRate, '%', 2)}、分享率 ${fmt(w.shrRate, '%', 2)}）暂无固定标准线，仅作参考。` });
+
+  // ---- 本条案例化：把标准线换算成这条作品要补的绝对数 ----
+  const needCnt = (goalPct) => (w.play > 0 ? Math.ceil((w.play * goalPct) / 100) : null);
+  const gapTxt = (goalPct, have, unit = '') => {
+    const t = needCnt(goalPct);
+    return t == null ? '—（播放为 0，暂无法换算）' : `≈${t}${unit}（现有 ${have}，还差 ${Math.max(0, t - have)}${unit}）`;
   };
+
+  // 值得保留 / 复制（都绑定本条实测值，说明它为什么能撑播放）
+  if (premiumClt) keep.push(`收藏率 ${fmt(w.cltRate, '%', 2)}（藏 ${w.clt} 次）已进精品线 ≥${RULE.cltPremium}% —— 扩量信号极强，这条会被持续加权，建议置顶主页吃长效加热，播放长尾更久。`);
+  else if (hiClt) keep.push(`收藏率 ${fmt(w.cltRate, '%', 2)}（藏 ${w.clt} 次）已过健康线 ≥${RULE.cltHealthy}% —— 扩量信号到位，复制这类「可存档」选题。`);
+  if (w.fin != null && w.fin >= RULE.finPass) keep.push(`整体完播 ${fmt(w.fin, '%')} 已过晋级线 ${RULE.finPass}% —— 这条的节奏 / 时长能跨过门槛，可当模板持续拿播放。`);
+  if (w.bou != null && w.bou <= RULE.openPass) keep.push(`2 秒跳出 ${fmt(w.bou, '%')} 在安全线 ≤${RULE.openPass}% 内 —— 开头钩子写得好，能帮播放从初始池放大，值得复用。`);
+
+  // 针对性改进点（按「对播放的影响」排；每条都绑定本条实测值 + 量化到「这条」要补多少）
+  // ① 收藏率（扩量信号）
+  if (!hiClt) {
+    tips.push(`【收藏率 · 扩量信号】本条收藏率 ${fmt(w.cltRate, '%', 2)}（藏 ${w.clt} / 播 ${w.play}）未达健康线 ${RULE.cltHealthy}% → 收藏低，系统不会为这条追加曝光、播放容易停在当前池。按本条播放量，收藏要达到 ${gapTxt(RULE.cltHealthy, w.clt, ' 次')} 才算达标。做法：把本条里可复用的信息（步骤 / 清单 / 参数 / 避坑）讲透，结尾把「收藏」落到具体价值（如「这几个参数先收藏，下次照着做」）。`);
+  }
+  // ② 前 3 秒（留住）
+  if (w.bou != null && w.bou > RULE.openPass) {
+    const cut = Math.ceil(w.bou - RULE.openPass) + 1;
+    tips.push(`【前 3 秒 · 留住】本条 2 秒跳出 ${fmt(w.bou, '%')}，高于安全线 ${RULE.openPass}% → 开头就在丢人，播放放不大；至少再压 ${cut} 个百分点。做法：把本条最抓人的一帧（结果 / 冲突 / 悬念）剪到第 1 秒，配大字幕让静音也能看懂，去掉片头铺垫。`);
+  }
+  // ③ 整体完播（晋级门槛）
+  if (w.fin != null && w.fin < RULE.finPass) {
+    const gapFin = (RULE.finPass - w.fin).toFixed(1);
+    tips.push(short
+      ? `【整体完播 · 晋级门槛】本条完播 ${fmt(w.fin, '%')}，距晋级线 ${RULE.finPass}% 差 ${gapFin} 点；时长已 ${w.dur}（≤15 秒）→ 短板在信息密度：删掉与主信息无关的铺垫，让每一秒都在推进，结尾用一句话收住。`
+      : `【整体完播 · 晋级门槛】本条完播 ${fmt(w.fin, '%')}，距晋级线 ${RULE.finPass}% 差 ${gapFin} 点；时长 ${w.dur}（>15 秒）拖后腿 → 砍到 ≤15 秒，或把本条拆成系列，只保留一个核心信息点。`);
+  }
+  // ④ 曝光（卡在初始池，多半卡在封面 / 标题 / 搜索）
+  if (lowPlay) {
+    tips.push(`【封面 · 标题 · 搜索 · 曝光】本条播放 ${w.play}，卡在初始池（&lt;500，固定标准线）→ 大概率卡在「点不点」这一层：封面主体更聚焦（本条主题「${esc(w.t.slice(0, 16))}…」），标题前 10 字放核心关键词与利益点，兼顾「看后搜」这条增量口。`);
+  }
+  if (!tips.length) tips.push('【保持】本条的关键信号（前 3 秒 / 完播 / 收藏率）均已达标准线：保持这个形态，下一条只改一个变量做对照验证。');
 
   return {
     title: w.t,
-    meta: `${w.d} · 时长 ${w.dur}${w.hoursAgo != null ? ` · 发布约 ${Math.max(1, Math.round(w.hoursAgo))} 小时前` : ''}`,
+    meta: `${w.d} · 时长 ${w.dur} · 流量池 ${pool.name}（${poolRange(pool)}）${w.hoursAgo != null ? ` · 发布约 ${Math.max(1, Math.round(w.hoursAgo))} 小时前` : ''}`,
     chips: [{ k: '播放', v: w.play }, { k: '赞', v: w.like }, { k: '评', v: w.cmt }, { k: '藏', v: w.clt }, { k: '转', v: w.shr }, { k: '吸粉', v: w.fans }],
     rows: [
-      mRow('完播率', w.fin, base.fin, true),
-      mRow('2 秒跳出', w.bou, base.bou, false),
-      mRow('综合互动率', w.eng, base.eng, true),
-      mRow('涨粉率', w.fansRate, base.fansRate, true, 2),
-      mRow('点赞率', w.likeRate, base.likeRate, true),
-      mRow('评论率', w.cmtRate, base.cmtRate, true),
-      mRow('收藏率', w.cltRate, base.cltRate, true),
-      mRow('分享率', w.shrRate, base.shrRate, true),
+      stdRow('收藏率', w.cltRate, RULE.cltHealthy, true),
+      stdRow('整体完播', w.fin, RULE.finPass, true, 1),
+      stdRow('2 秒跳出', w.bou, RULE.openPass, false),
+      stdRow('综合互动率', w.eng, null, true, 2),
+      stdRow('涨粉率', w.fansRate, null, true, 2),
+      stdRow('点赞率', w.likeRate, null, true),
+      stdRow('评论率', w.cmtRate, null, true),
+      stdRow('分享率', w.shrRate, null, true),
     ],
     unstable: w.hoursAgo != null && w.hoursAgo < 48,
+    focus: tips[0],
     diag, tips, keep,
   };
 });
 
 // ---------- 汇总数据（注入页面给 Vue 渲染）----------
+// 口径：只回答一个问题 —— 播放量为什么上不去、怎么才能涨上去
+const medPool = poolOf(kpi.playMed);
+
 const summary = [
-  `播放两极分化达 <span class="hl">约 ${ratio} 倍</span>：最高 ${top.play}，播放中位数仅 ${kpi.playMed}。不是没流量，而是大多数作品在二级流量池被掐断。`,
-  `完播率中位 <span class="b">${fmt(kpi.finMed, '%')}</span>，${kpi.n} 条中有 <span class="b">${kpi.lowFin} 条低于 15%</span>${shortFin && longFin && shortFin > longFin ? `；且短作品（≤15 秒）完播中位 ${fmt(shortFin, '%')} 明显高于长作品（>15 秒）${fmt(longFin, '%')}，<b>时长是完播的拖累</b>` : ''}。`,
-  `综合互动率中位 ${fmt(kpi.engMed, '%')}；结构上「评论/点赞＝${cmtPerLike == null ? '-' : cmtPerLike.toFixed(2)}、分享/点赞＝${shrPerLike == null ? '-' : shrPerLike.toFixed(2)}」${strShort.length ? `，<b class="b">${strShort.join('、')}偏弱</b>` : ''}。`,
-  `最高播放《${esc(top.t.slice(0, 14))}》${signals.length ? `：<b class="g">${signals.join('、')}</b>显著高于账号中位（≥1.5 倍）—— 这才是它破圈的真实驱动力` : '：各项率指标未明显高于账号中位，更像被推荐偶然放大，而非内容力驱动'}。`,
+  `播放盘面：播放中位 <span class="hl">${kpi.playMed}</span>（最高 ${top.play}，约 ${ratio} 倍），落在 <span class="b">${medPool.name}（${poolRange(medPool)}）</span> —— ${medPool.diag}。提升播放的目标，就是把中位整体推进到更高的池。`,
+  `第一步 · 能否进池：${kpi.n} 条中 <span class="b">${lowPoolN} 条播放 &lt; 500</span>（其中 ${deadPoolN} 条 &lt; 200），卡在初始池及以下。这一步不过，后面所有优化都白做 —— 先排查账号健康与选题匹配。`,
+  `第二步 · 能否留住与晋级（对照固定标准线）：2 秒跳出达标（≤${RULE.openPass}%）的仅 <span class="b">${bouPassN} / ${kpi.n} 条</span>${worstBou.bou != null ? `（最高《${esc(worstBou.t.slice(0, 14))}》${fmt(worstBou.bou, '%')}）` : ''}；整体完播达标（≥${RULE.finPass}%）的仅 <span class="b">${finPassN} / ${kpi.n} 条</span>。前 3 秒留不住人，播放从初始池就断了；完播不过线，播放进不了下一级池。`,
+  `第三步 · 扩量信号：收藏率达标（≥${RULE.cltHealthy}%）<span class="b">${healthyN} / ${kpi.n} 条</span>、达精品线（≥${RULE.cltPremium}%）${premiumN} 条。收藏是系统决定「要不要继续给这条加热」的信号，偏弱则播放涨不动。`,
+  `最高播放《${esc(top.t.slice(0, 14))}》${topPass.length ? `：<b class="g">${topPass.join('、')}</b>已达标准线 —— 这就是它能拿到更多播放（拿到扩量 / 晋级信号）的原因，优先复制` : '：各项率指标均未达标准线，播放高更像被推荐偶然放大，而非内容力驱动'}。`,
+  `发布 48 小时内的作品数据仍在爬坡（慢推流），<b>首日差 ≠ 凉</b>，别急着删。`,
   ...(smallSample ? [`<span class="b">样本仅 ${kpi.n} 条，个别爆款会显著影响结论，建议随作品积累持续观察。</span>`] : []),
 ];
 
 const kpis = [
-  { label: '完播率中位', value: fmt(kpi.finMed, '%'), cls: 'b' },
-  { label: '综合互动率中位', value: fmt(kpi.engMed, '%'), cls: 'm' },
-  { label: '涨粉率中位', value: fmt(kpi.fansRateMed, '%'), cls: '' },
   { label: '播放中位数', value: String(kpi.playMed), cls: '' },
-  { label: '2秒跳出中位', value: fmt(kpi.bouMed, '%'), cls: 'm' },
+  { label: '播放最高', value: String(top.play), cls: '' },
+  { label: '卡在初始池(条)', value: String(lowPoolN), cls: lowPoolN > 0 ? 'b' : 'g' },
+  { label: `2秒跳出达标(≤${RULE.openPass}%)`, value: `${bouPassN}/${kpi.n}`, cls: bouPassN > 0 ? 'g' : 'b' },
+  { label: `完播达标(≥${RULE.finPass}%)`, value: `${finPassN}/${kpi.n}`, cls: finPassN > 0 ? 'g' : 'b' },
 ];
 
 const problems = [
   {
-    title: '问题一 · 完播率（留存层）',
+    title: '问题一 · 进不了池（连初始池都没进）',
     lines: [
-      `完播率中位 <b class="b">${fmt(kpi.finMed, '%')}</b>，${kpi.n} 条中 <b class="b">${kpi.lowFin} 条 &lt; 15%</b>，最低《${esc(worstFin.t.slice(0, 14))}》仅 <b class="b">${fmt(worstFin.fin, '%')}</b>。`,
-      '完播率是二级流量池的核心门槛，低于同赛道均值即停止推荐 —— 这是「推不出去」的第一主因。',
+      `${kpi.n} 条中有 <b class="b">${deadPoolN} 条播放 &lt; 200</b>、<b class="b">${lowPoolN} 条 &lt; 500</b>，卡在初始池及以下。`,
+      '播放只有几百，通常不是内容问题，而是账号 / 违规 / 选题与赛道不匹配。先排查这一步再谈提升播放 —— 否则后面怎么优化都没用。',
     ],
   },
   {
-    title: '问题二 · 时长拖累',
+    title: '问题二 · 留不住人（前 3 秒跳出）',
     lines: [
-      shortFin && longFin
-        ? `短作品（≤15 秒）完播中位 <b class="${shortFin >= longFin ? 'g' : 'm'}">${fmt(shortFin, '%')}</b>，长作品（>15 秒）<b class="${shortFin >= longFin ? 'b' : 'g'}">${fmt(longFin, '%')}</b>。`
-        : '本批数据不足以按时长分组对比。',
-      '若某条长作品 2 秒跳出不高但完播极低，说明<b>问题出在中后段拖沓</b>，不是开头。',
+      `2 秒跳出达标（≤${RULE.openPass}%）仅 <b class="b">${bouPassN} / ${kpi.n} 条</b>${worstBou.bou != null ? `，最高《${esc(worstBou.t.slice(0, 14))}》<b class="b">${fmt(worstBou.bou, '%')}</b>` : ''}。`,
+      '开头没钩住人，播放从初始池就被大量流失掐断 —— 这是播放量上不去的直接原因之一。',
     ],
   },
   {
-    title: '问题三 · 开头钩子（2 秒跳出）',
+    title: '问题三 · 晋不了级（整体完播不过线）',
     lines: [
-      `2 秒跳出中位 <b>${fmt(kpi.bouMed, '%')}</b>，最高的是《${esc(worstBou.t.slice(0, 14))}》<b class="b">${fmt(worstBou.bou, '%')}</b>，即一半以上的人没看够 2 秒就划走。`,
-      '这类作品在初始池就流失 —— 直接对应<b>「没人看」（曝光进不去）</b>。目标：压到 30% 以下。',
+      `整体完播达标（≥${RULE.finPass}%）仅 <b class="b">${finPassN} / ${kpi.n} 条</b>${worstFin.fin != null ? `，最低《${esc(worstFin.t.slice(0, 14))}》仅 <b class="b">${fmt(worstFin.fin, '%')}</b>` : ''}。`,
+      `晋级线是 ${RULE.finPass}%：够不到，播放就进不了下一级流量池，只能停在当前池。`,
     ],
   },
   {
-    title: '问题四 · 互动结构（扩散层）',
+    title: '问题四 · 扩量信号弱（收藏率）',
     lines: [
-      `评论/点赞＝<b>${cmtPerLike == null ? '-' : cmtPerLike.toFixed(2)}</b>，分享/点赞＝<b>${shrPerLike == null ? '-' : shrPerLike.toFixed(2)}</b>，收藏/点赞＝<b>${cltPerLike == null ? '-' : cltPerLike.toFixed(2)}</b>。`,
-      strShort.length ? `短板是 <b class="b">${strShort.join('、')}</b>：内容「看完即走」，算法拿不到扩散信号。` : '互动结构相对均衡。',
+      `收藏率达标（≥${RULE.cltHealthy}%）<b class="b">${healthyN} / ${kpi.n} 条</b>，达精品线（≥${RULE.cltPremium}%）${premiumN} 条。`,
+      '收藏是系统决定「要不要持续给这条加热」的信号，弱了播放就涨不动 —— 这是播放缺少长尾的直接原因。',
     ],
   },
 ];
 
 const topLabel = `最高播放《${top.t.slice(0, 12)}》`;
-const topRows = [['综合互动率', top.eng, base.eng], ['分享率', top.shrRate, base.shrRate], ['涨粉率', top.fansRate, base.fansRate], ['完播率', top.fin, base.fin]]
-  .map(([name, v, b]) => ({ name, vTxt: fmt(v, '%'), bTxt: fmt(b, '%'), ratioTxt: (v != null && b > 0) ? (v / b).toFixed(2) + '×' : '-' }));
-const topHint = signals.length
-  ? `该作品在 <b>${signals.join('、')}</b> 上显著高于自身中位，说明「能被转发/能带粉」是它破圈的关键 —— 复制这个要素。`
-  : '该作品各率指标未显著高于中位，破圈更多来自推荐放大；下一支作品应主动补齐互动与转发要素。';
+const topRows = [
+  stdRow('收藏率', top.cltRate, RULE.cltHealthy, true),
+  stdRow('整体完播', top.fin, RULE.finPass, true, 1),
+  stdRow('2 秒跳出', top.bou, RULE.openPass, false),
+  stdRow('综合互动率', top.eng, null, true, 2),
+  stdRow('涨粉率', top.fansRate, null, true, 2),
+];
+const topHint = topPass.length
+  ? `它拿到更多播放的原因：<b>${topPass.join('、')}</b> 已达标准线 —— 这些正是算法继续给量（扩量信号 / 晋级）的依据。把这些要素（尤其是收藏率带来的「可存档」结构）做成模板，下一批作品更容易再拿到高播放。`
+  : '它各项率指标均未达标准线，播放高更像来自推荐放大；下一支作品应先把前 3 秒与收藏率补到标准线，让内容自己能撑起播放。';
 
 const actions = [
-  '<b>把时长压到 8~15 秒。</b>超过 20 秒的内容拆分或砍掉中段废话；长作品完播撑不住等于「发废」。',
-  '<b>前 2 秒给钩子。</b>结果前置 / 冲突 / 悬念 / 反差，目标把 2 秒跳出率压到 30% 以下。',
-  '<b>选题往「能引发评论」走。</b>提问式、共鸣式、轻微争议式；目标是让评论率接近或超过自身中位。',
-  '<b>给内容加「社交货币」。</b>有用、有趣、有情绪至少占一样，把分享率拉起来（分享是最强的破圈信号）。',
-  '<b>给关注一个理由。</b>固定人设 / 持续价值，把涨粉率（关注转化）拉上去。',
+  `<b>先查进池（账号健康）。</b>把 ${lowPoolN} 条播放 &lt; 500（其中 ${deadPoolN} 条 &lt; 200）的作品原因查清：账号状态、违规记录、敏感词 / 未标注的 AI 内容；这类别反复改同一条，直接换选题。`,
+  `<b>把前 3 秒跳出压到 ${RULE.openPass}% 以下（留住）。</b>第 1 秒给结果 / 冲突 / 悬念，最抓人的一帧剪到开头，配大字幕让静音也能看懂 —— 这是播放能从初始池放大的第一道闸。`,
+  `<b>整体完播冲过 ${RULE.finPass}%（晋级）。</b>超过 20 秒的内容拆系列或砍中段，只保留一个核心信息点，让播放能跨进下一级流量池。`,
+  `<b>做收藏率（扩量信号）。</b>把可复用信息做成「清单 / 步骤 / 参数 / 避坑」，结尾引导收藏落到具体价值（「先收藏，下次照着做」）。目标收藏率 ≥ ${RULE.cltHealthy}%（≥ ${RULE.cltPremium}% 进精品池）。`,
+  `<b>标题 / 话题布局搜索词 + 隔天 1 条（增量口 · 节奏）。</b>标题前 10 字放核心关键词与利益点，吃「看后搜」这条增量播放；隔天 1 条优于每天硬更，发布后 1 小时在线接评论。`,
 ];
 
 const report = {
@@ -509,15 +536,15 @@ const html = `<!DOCTYPE html>
   <div class="wrap">
     <h1>{{ report.title }}</h1>
     <div class="meta">样本：内容管理最新作品中，<b>{{ report.n }} 条有效作品</b>（已排除：{{ report.excludeDesc }}）｜ 生成时间：{{ report.generatedAt }}</div>
-    <p class="hint">口径：所有结论均基于「率」（互动数 ÷ 播放量），分档以<b>本账号自身中位</b>为基准（绿=优于自身中位，橙=持平，红=明显偏低）；⏳ 表示发布不足 48 小时、数据仍在爬坡。</p>
+    <p class="hint">本报告只围绕一件事：<b>怎么把播放量做上去</b>。增长模型＝算法给的曝光 × 留存 / 互动表现，修的顺序是「进池 → 留住 → 晋级 → 扩量 → 曝光」。口径：所有结论均基于「率」（互动数 ÷ 播放量），判定一律对照<b>固定标准线</b>（来自《2026 流量规则手册》：整体完播 ≥40%、2 秒跳出 ≤40%、收藏率 ≥5%）（绿=达标，橙=接近，红=未达；无标准线的指标仅展示数值、不下结论）；⏳ 表示发布不足 48 小时、数据仍在爬坡。</p>
 
     <el-card shadow="never" class="sec">
       <template #header><b>总结结论</b></template>
       <ol class="lead-list"><li v-for="(s, i) in report.summary" :key="i" v-html="s"></li></ol>
     </el-card>
 
-    <h2>改进点（按优先级 · 每条只改一个变量）</h2>
-    <p class="hint">排序依据：各维度「距离参考值的差距」——越靠前差距越大、越该先改。参考值＝平台常见经验线（<b>非官方阈值</b>）与本账号自身绿区（中位 ×1.25）取严；每项都给了「现状 → 目标 → 做法」，可直接照做并回看效果。</p>
+    <h2>改进点（按对播放的影响排序 · 每条只改一个变量）</h2>
+    <p class="hint">排序依据：<b>该问题对播放量的影响大小</b>（进池 &gt; 留住 &gt; 晋级 &gt; 扩量 &gt; 曝光 / 节奏）叠加「距离标准线的差距」——越影响播放、差距越大越靠前。判定基准＝《2026 流量规则手册》的固定标准线；每项都给了「现状 → 目标 → 做法」，可直接照做并回看播放变化。</p>
     <el-card v-for="it in report.imps" :key="it.priority" shadow="never" class="imp">
       <div class="imp-h">
         <el-tag effect="dark" size="small">优先级 {{ it.priority }}</el-tag>
@@ -565,7 +592,7 @@ const html = `<!DOCTYPE html>
     </template>
 
     <h2>逐条作品诊断（最新在前）</h2>
-    <p class="hint">点击任意一行（或点末列「查看详情」），查看该条的针对性诊断（按「曝光 → 开头 → 留存 → 互动 → 转化」漏斗逐层判断）与改进点。</p>
+    <p class="hint">点击任意一行（或点末列「查看详情」），查看该条的分析：先判它<b>播放卡在哪一池</b>，再按「进池 → 留住 → 晋级 → 扩量 → 曝光」的顺序找出播放上不去的原因，并给出针对性改进点。</p>
     <el-table :data="report.rows" size="small" border class="works" @row-click="openDetail">
       <el-table-column label="发布日期" width="116">
         <template #default="s">
@@ -583,6 +610,9 @@ const html = `<!DOCTYPE html>
             <b>{{ s.row.play }}</b>
           </div>
         </template>
+      </el-table-column>
+      <el-table-column label="收藏率" width="88" align="center">
+        <template #default="s"><el-tag :type="tagType(s.row.cltRateBand)" size="small">{{ s.row.cltRateTxt }}</el-tag></template>
       </el-table-column>
       <el-table-column label="完播率" width="84" align="center">
         <template #default="s"><el-tag :type="tagType(s.row.finBand)" size="small">{{ s.row.finTxt }}</el-tag></template>
@@ -611,20 +641,26 @@ const html = `<!DOCTYPE html>
       <template v-if="active">
         <div class="m-meta">{{ active.meta }}</div>
         <div class="chips"><el-tag v-for="c in active.chips" :key="c.k" effect="plain" size="small">{{ c.k }}：{{ c.v }}</el-tag></div>
-        <h4>关键指标 vs 账号自身中位</h4>
+        <h4>关键指标 vs 固定标准线</h4>
         <el-table :data="active.rows" size="small" border>
           <el-table-column prop="label" label="指标" width="110"></el-table-column>
           <el-table-column label="本条"><template #default="s"><b>{{ s.row.vTxt }}</b></template></el-table-column>
-          <el-table-column prop="bTxt" label="账号中位"></el-table-column>
-          <el-table-column label="相对倍数" width="110">
-            <template #default="s"><el-tag :type="tagType(s.row.band)" size="small">{{ s.row.ratioTxt }}</el-tag></template>
+          <el-table-column prop="lineTxt" label="标准线"></el-table-column>
+          <el-table-column label="判定" width="110">
+            <template #default="s"><el-tag :type="tagType(s.row.band)" size="small">{{ s.row.bandTxt }}</el-tag></template>
           </el-table-column>
         </el-table>
         <el-alert v-if="active.unstable" class="mt" type="warning" :closable="false" show-icon title="⏳ 发布不足 48 小时，数据仍在爬坡，结论仅供参考。"></el-alert>
         <h4>针对性诊断</h4>
         <ul class="m-list"><li v-for="(d, i) in active.diag" :key="i" :class="d.level">{{ d.text }}</li></ul>
-        <h4>这条怎么改（改进点）</h4>
-        <ol class="m-list"><li v-for="(t, i) in active.tips" :key="i">{{ t }}</li></ol>
+        <h4>这条怎么改（改进点 · 按对播放的影响排序）</h4>
+        <el-alert v-if="active.focus" class="mt" type="error" :closable="false" show-icon title="本条最该改的一件事（最影响本条播放）">
+          <template #default><span v-html="active.focus"></span></template>
+        </el-alert>
+        <template v-if="active.tips.length > 1">
+          <h4>其余改进点（按对播放的影响）</h4>
+          <ol class="m-list"><li v-for="(t, i) in active.tips.slice(1)" :key="i">{{ t }}</li></ol>
+        </template>
         <template v-if="active.keep.length">
           <h4>值得保留 / 复制</h4>
           <ul class="m-list"><li v-for="(t, i) in active.keep" :key="i" class="g">{{ t }}</li></ul>
@@ -646,15 +682,15 @@ const html = `<!DOCTYPE html>
     <el-table :data="report.topRows" size="small" border>
       <el-table-column prop="name" label="指标" width="140"></el-table-column>
       <el-table-column :label="report.topLabel"><template #default="s"><b>{{ s.row.vTxt }}</b></template></el-table-column>
-      <el-table-column prop="bTxt" label="账号中位"></el-table-column>
-      <el-table-column prop="ratioTxt" label="倍数" width="120"></el-table-column>
+      <el-table-column prop="lineTxt" label="标准线"></el-table-column>
+      <el-table-column prop="bandTxt" label="判定" width="120"></el-table-column>
     </el-table>
     <p class="hint" v-html="report.topHint"></p>
 
     <h2>行动清单（每条只改一个变量）</h2>
     <el-card shadow="never"><ol class="actions"><li v-for="(a, i) in report.actions" :key="i" v-html="a"></li></ol></el-card>
 
-    <div class="foot">数据来源：抖音创作者中心 · 内容管理列表｜指标为抓取快照，作品仍在上量时数值会变动；分档基准为账号自身，非平台官方阈值</div>
+    <div class="foot">数据来源：抖音创作者中心 · 内容管理列表｜指标为抓取快照，作品仍在上量时数值会变动；判定基准为《2026 流量规则手册》固定标准线（运营圈总结口径，非抖音官方公布数值）；点赞 / 评论 / 分享 / 涨粉等无固定标准的指标仅展示数值</div>
   </div>
 </div>
 
